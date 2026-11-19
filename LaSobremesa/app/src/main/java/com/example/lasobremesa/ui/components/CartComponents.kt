@@ -3,7 +3,6 @@
 //
 package com.example.lasobremesa.ui.components
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -31,18 +30,15 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.lasobremesa.data.CartItem
+import com.example.lasobremesa.data.model.Cart_Item
 
 
 @Composable
 fun CartItemCard(
-    item: CartItem,
+    item: Cart_Item,
     onIncrease: () -> Unit,
     onDecrease: () -> Unit,
     onDelete: () -> Unit
@@ -58,20 +54,20 @@ fun CartItemCard(
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             // Imagen del producto
-            Image(
+           /* Image(
                 painter = painterResource(id = item.imageRes),
-                contentDescription = item.title,
+                contentDescription = item.itemName,
                 modifier = Modifier
                     .size(80.dp)
                     .clip(RoundedCornerShape(8.dp)),
                 contentScale = ContentScale.Crop
-            )
+            )*/
 
             // Información y Controles
             Column(modifier = Modifier.weight(1.8f)) {
-                Text(text = "${item.title} - ${item.brand}", fontWeight = FontWeight.SemiBold,style = MaterialTheme.typography.bodySmall )
-                Text(text = item.type,style = MaterialTheme.typography.bodySmall , color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.padding(top = 4.dp))
-                Text(text = item.deliveryInfo, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+               // Text(text = "${item.itemName} - ${item.brand}", fontWeight = FontWeight.SemiBold,style = MaterialTheme.typography.bodySmall )
+               // Text(text = item.type,style = MaterialTheme.typography.bodySmall , color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.padding(top = 4.dp))
+               // Text(text = item.deliveryInfo, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 
                 Spacer(modifier = Modifier.height(8.dp))
 
@@ -86,7 +82,7 @@ fun CartItemCard(
                 modifier = Modifier.weight(1.2f)
             ) {
                 Text(
-                    text = "$${String.format("%,.0f", item.price * item.quantity)}",
+                    text = "$${String.format("%,.0f", item.subtotal * item.quantity)}",
                     style = MaterialTheme.typography.labelMedium
                 )
 

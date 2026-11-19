@@ -1,6 +1,8 @@
-package com.example.lasobremesa.ui.screens
+// LaSobremesa
+// pantalla detalle producto
+//
+package com.example.lasobremesa.ui.screens.Product
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -25,28 +27,31 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
-import com.example.lasobremesa.data.ProducerRepository
-import com.example.lasobremesa.data.ProductRepository
 import com.example.lasobremesa.ui.viewmodel.ProductDetailViewModel
 import androidx.compose.runtime.getValue
+import coil.compose.AsyncImage
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ProductDetailScreen(
-    productId: String,
     viewModel: ProductDetailViewModel = viewModel(),
     navController: NavController,
 ) {
-    val product = ProductRepository().getProductById(productId)
-    val producer = ProducerRepository().getProducerById(product?.producerId ?: "")
+
+    //obtiene los datos desde el estado del ViewModel
+    val productState by viewModel.product.collectAsState()
+    val product = productState
+    val producerState by viewModel.producer.collectAsState()
+    val producer = producerState
+
 
     Scaffold(
         topBar = {
@@ -77,9 +82,14 @@ fun ProductDetailScreen(
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 // 1. Imagen principal del producto (según wireframe)
-                Image(
-                    painter = painterResource(id = product.imageRes),
-                    contentDescription = product.name,
+               /* val context = LocalContext.current
+                val imageResId = context.resources.getIdentifier(
+                    product.image, "drawable", context.packageName
+                )*/
+
+                AsyncImage(
+                    model = product.fullImageUrl,
+                    contentDescription = product?.name,
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(280.dp)
@@ -87,22 +97,23 @@ fun ProductDetailScreen(
                     contentScale = ContentScale.Crop
                 )
 
-                // 2. Información del Productor (Nombre del productor / Ubicación)
-                Text(
-                    text = "${producer?.name?.uppercase() ?: ""} • ${producer?.ubicacion ?: ""}",
+                // 2. Información del Productor (Nombre del productor
+                /*Text(
+                    text = "${producer?.name?.uppercase() ?: ""}" ,
+                            //  • ${producer?.ubicacion ?: ""}",
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                )*/
 
                 // 3. Nombre del Producto
                 Text(
-                    text = product.name,
+                    text = product?.name ?: "cargando...",
                     style = MaterialTheme.typography.headlineSmall
                 )
 
                 // 4. Precio
                 Text(
-                    text = "$${product.price}",
+                    text = "$${product?.price ?: 0}",
                     style = MaterialTheme.typography.titleLarge
                 )
 

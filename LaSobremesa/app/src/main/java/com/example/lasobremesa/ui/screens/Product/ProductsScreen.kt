@@ -1,8 +1,10 @@
 // La Sobremesa
 // pantalla de productos
 //
-package com.example.lasobremesa.ui.screens
+package com.example.lasobremesa.ui.screens.Product
 
+import android.R.attr.category
+import android.R.attr.label
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -25,7 +27,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
-import com.example.lasobremesa.data.ProducerRepository
 import com.example.lasobremesa.ui.viewmodel.ProductsViewModel
 import com.example.lasobremesa.ui.components.ProductCard
 
@@ -44,50 +45,54 @@ fun CatalogScreen(
                 .padding(16.dp)
                 .fillMaxWidth()
         ) {
-            // Reemplazamos el botón por una lista horizontal de filtros
+            // menu horizontal de categorias
             LazyRow(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                val categorias = listOf("Todos", "Quesos", "Mermeladas", "Aceite Oliva", "Vinos", "Conservas")
-
-                items(categorias) { categoria ->
-                    val isSelected = state.selectedCategories.contains(categoria)
-
+                // boton todos
+                item{
+                    val isAllSelected = state.selectedCategories.isEmpty() || state.selectedCategories.contains("Todos")
+                    FilterChip(
+                        selected = isAllSelected,
+                        onClick = { viewModel.onCategoryToggled("Todos") },
+                        label = { Text(text = "Todos", style = MaterialTheme.typography.labelLarge) }
+                    )
+                }
+                // categorias de la API
+                items(state.categories) {category ->
+                     val isSelected = state.selectedCategories.contains(category.name)
                     FilterChip(
                         selected = isSelected,
-                        onClick = { viewModel.onCategoryToggled(categoria) },
-                        label = { Text(categoria,style = MaterialTheme.typography.labelLarge ) }
+                        onClick = { viewModel.onCategoryToggled(category.name) },
+                            label ={Text(text = category.name, style = MaterialTheme.typography.labelLarge)
+                        }
                     )
                 }
             }
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            // Grilla de Productos que ya tienes
+               // Grilla de Productos que ya tienes
             LazyVerticalGrid(
                 columns = GridCells.Fixed(2),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f),
+                modifier = Modifier.fillMaxWidth().weight(1f),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                items(state.products) { product ->
+                items(state.products) { Product ->
+                    val nombreProductor =
+                        state.nombresProveedores[Product.producerId] ?: "Cargando proveedor..."
                     ProductCard(
-                        product = product,
-                        producerName = ProducerRepository().getProducerNameById(product.producerId),
-                       onClick = { productId ->
-                           if (!productId.isNullOrEmpty()) {
-                               navController.navigate("ProductDetailScreen/$productId")
-                           }
-                       }
+                        Producto = Product,
+                        producerName = nombreProductor,
+                        onClick = { productId ->
+                            val idString = productId.toString()
+                            if (idString.isNotBlank()) {
+                                navController.navigate("ProductDetailScreen/$idString")
+                            }
+                        }
                     )
                 }
             }
         }
     }
 }
-
-
 

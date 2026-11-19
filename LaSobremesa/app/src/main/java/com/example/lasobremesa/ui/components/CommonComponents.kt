@@ -4,14 +4,18 @@
 package com.example.lasobremesa.ui.components
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.lasobremesa.ui.theme.LaSobremesaThemeColors
+import com.tuproyecto.ui.shape.AppButtonShapes
+import com.tuproyecto.ui.shape.LaSobremesaShapes
 
 @Composable
 fun ScreenContainer(
@@ -31,36 +35,51 @@ fun ScreenContainer(
 @Composable
 fun DashboardCard(
     title: String,
-    content: String,
+    subtitle: String? = null,
+    info: String? = null,
+    description: String? = null,
     buttonText: String,
     onClick: () -> Unit
 ) {
     Card(
-        modifier = Modifier
-            .width(160.dp) // O usa .weight(1f) si estás dentro de una Row
-            .wrapContentHeight(),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+        modifier = Modifier.fillMaxWidth(),
+        shape = LaSobremesaShapes.medium
     ) {
         Column(
             modifier = Modifier.padding(16.dp)
         ) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleSmall
-            )
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(
-                style = MaterialTheme.typography.bodyMedium,
-                text = content
-                           )
-            Spacer(modifier = Modifier.height(12.dp))
-            TextButton(
+            Text(text = title, style = MaterialTheme.typography.labelSmall,
+            fontWeight = FontWeight.Normal)
+
+            //subtitulo si viene definido
+            if (!subtitle.isNullOrEmpty()) {
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(text = subtitle, style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold)
+            }
+            //info si vene definida
+            if (!info.isNullOrEmpty()) {
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(text = info, style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.Normal)
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            // <--- AQUÍ ES DONDE APLICAS EL BOTÓN CON TU PÍLDORA Y TUS COLORES --->
+            Button(
                 onClick = onClick,
-                contentPadding = PaddingValues(0.dp)
+                modifier = Modifier.fillMaxWidth(),
+                shape = AppButtonShapes.pillShape,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = LaSobremesaThemeColors.Action.PrimaryState.Hover,
+                    contentColor = LaSobremesaThemeColors.Icon.Brand
+                )
             ) {
                 Text(
-                    style = MaterialTheme.typography.labelMedium,
-                    text = buttonText
+                    text = buttonText.uppercase(),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = LaSobremesaThemeColors.Text.OnBrand
                 )
             }
         }

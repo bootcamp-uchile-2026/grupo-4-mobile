@@ -3,7 +3,6 @@
 //
 package com.example.lasobremesa.ui.components
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -18,21 +17,23 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
-import com.example.lasobremesa.data.Product
+import com.example.lasobremesa.data.model.Product
+import coil.compose.AsyncImage
 
 // muestra imagen y detalle de producto
 @Composable
-fun ProductCard(product: Product, producerName:String, onClick:(String) -> Unit) {
+fun ProductCard(Producto: Product, producerName:String, onClick:(String) -> Unit) {
      Card(modifier = Modifier.fillMaxWidth()
          .clickable{
-             onClick(product.id)
+             onClick(Producto.id.toString())
 }) {
          Column(modifier = Modifier.padding(8.dp)) {
              // Imagen desde drawable
-             Image(
-                 painter = painterResource(id = product.imageRes),
+             AsyncImage(
+                 model = Producto.fullImageUrl,
+                     //"http://13.184.190.150:3000" + (Producto.images?.firstOrNull()?.ruta ?: ""),
+                // model = Producto.images.firstOrNull(),
                  contentDescription = producerName,
                  modifier = Modifier
                      .height(120.dp)
@@ -42,13 +43,13 @@ fun ProductCard(product: Product, producerName:String, onClick:(String) -> Unit)
              )
 
              Spacer(modifier = Modifier.height(8.dp))
-             Text(text = product.name, style = MaterialTheme.typography.bodyMedium)
+             Text(text = Producto.name, style = MaterialTheme.typography.bodyMedium)
              Text(
                  text = producerName,
                  style = MaterialTheme.typography.bodySmall,
                  color = MaterialTheme.colorScheme.onSurfaceVariant
              )
-             Text(text = "${product.price}", style = MaterialTheme.typography.titleMedium)
+             Text(text = "$${Producto.price}", style = MaterialTheme.typography.titleMedium)
          }
      }
 }
