@@ -1,6 +1,10 @@
 package com.example.lasobremesa.data.repository
 
+import android.util.Log
+import android.util.Log.e
 import com.example.lasobremesa.data.model.Cart_Item
+import com.example.lasobremesa.data.network.Mapper.AddCartItemRequest
+import com.example.lasobremesa.data.network.Mapper.toDomain
 import com.example.lasobremesa.data.network.RetrofitClient
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -23,13 +27,20 @@ object CartRepository {
     fun fetchCartItems() {
         CoroutineScope(Dispatchers.IO).launch {
             try {
-                val response = apiService.obtenerItemsDelCarrito()
-                if (response.isSuccessful && response.body() != null) {
-                    val carritoDTO = response.body()!!
-                    val listaItems = response.body()!!
-                    _cartItems.value = listaItems
+                val response = apiService.obtenerCarrito()
+                Log.d("Cart_GET", "code=${response.code()} isSuccessful=${response.isSuccessful}")
+                if (response.isSuccessful) {
+                    //&& } response.body() != null) {
+                    //val carritoDTO = response.body()!!
+                    val carritoDomain = response.body()?.toDomain()
+                    val listaItems = carritoDomain?.items.orEmpty()
+                    Log.d("CART_GET", "itemsCount=${listaItems.size} items=$listaItems")
+                    _cartItems.value = listaItems.toMutableList()
+                } else {
+                    Log.e("CART_GET", "error=${response.errorBody()?.string()}")
                 }
             } catch (e: Exception) {
+                Log.e("CART_GET", "exception: ${e.message}", e)
                 e.printStackTrace()
             }
         }
@@ -38,39 +49,61 @@ object CartRepository {
     // ==========================================
     // 2. POST: Crear / Agregar un ítem en el carrito
     // ==========================================
+
     fun addToCart(item: Cart_Item, scope: CoroutineScope) {
-        // Actualización local optimista para respuesta inmediata en UI
+        // 1. Actualización local optimista para respuesta inmediata en UI
         val currentList = _cartItems.value.toMutableList()
         val existingIndex = currentList.indexOfFirst { it.itemId == item.itemId }
 
-        if (existingIndex != -1) {
+        val quantityToSend = if (existingIndex != -1) {
             val existingItem = currentList[existingIndex]
             val newQuantity = existingItem.quantity + item.quantity
             currentList[existingIndex] = existingItem.copy(
                 quantity = newQuantity,
                 subtotal = existingItem.unitPrice * newQuantity
             )
+            newQuantity
         } else {
             val newItem = item.copy(
                 subtotal = item.unitPrice * item.quantity
             )
             currentList.add(newItem)
+            item.quantity
         }
+
         _cartItems.value = currentList
 
-        // Llamada a la API en segundo plano
+        // 2. Request con solo los campos que pide POST /carrito/items
+        val request = AddCartItemRequest(
+            itemId = item.itemId,
+            quantity = quantityToSend
+        )
+
+        Log.d("POST", "antes de post carrito request=$request")
+
+        // 3. Llamada a la API en segundo plano
         CoroutineScope(Dispatchers.IO).launch {
             try {
-                val response = apiService.crearItemEnCarrito(item) // Asegúrate que este sea el nombre en tu ApiService
-                if (!response.isSuccessful) {
-                    fetchCartItems() // Sincroniza si el servidor rechaza la petición
+                val response = apiService.crearItemEnCarrito(request)
+                if (response.isSuccessful) {
+                    val createdItem = response.body()?.toDomain()
+                    Log.d("POST ok", "HTTP ${response.code()} body =${response.body()}")
+                    if (createdItem != null) {
+                        fetchCartItems()
+                    }
+                } else {
+                    Log.e("POST error", "error HTTP (${response.code()}): ${response.errorBody()?.string()}")
+                    fetchCartItems()
                 }
             } catch (e: Exception) {
+                Log.e("POST catch", "exception: ${e.message}", e)
                 e.printStackTrace()
                 fetchCartItems()
             }
         }
     }
+
+
     fun setCartItems(items: List<Cart_Item>) {
         _cartItems.value = items
     }

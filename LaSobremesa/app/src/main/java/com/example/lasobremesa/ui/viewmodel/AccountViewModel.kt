@@ -10,9 +10,11 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.lasobremesa.data.model.Order
 import com.example.lasobremesa.data.model.Subscription
+import com.example.lasobremesa.data.network.RetrofitClient
 import com.example.lasobremesa.data.repository.OrderRepository
-import com.example.lasobremesa.data.repository.SubscriptionRepository
+import com.example.lasobremesa.data.repository.SuscripcionRepository
 import com.example.lasobremesa.data.repository.UserRepository
+import com.example.lasobremesa.data.session.SessionProvider.userSessionManager
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -20,6 +22,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 data class AccountUiState(
+    val userId: Int? = null,
     val userName: String = "",
     val proximaCajaEntrega: String = "",
     val proximaCajaCobro: String = "",
@@ -39,13 +42,28 @@ class AccountViewModel : ViewModel() {
     // Instancias tu repositorio
     //private val orderRepository = OrderRepository(RetrofitClient.apiService)
     private val orderRepository = OrderRepository()
-    private val subscriptionRepository = SubscriptionRepository()
-    private val userRepository = UserRepository()
+    private val subscriptionRepository = SuscripcionRepository(RetrofitClient.apiService)
+    private val userRepository = UserRepository(RetrofitClient.apiService)
 
     init {
+        observarSesionUsuario()
         obtenerPedidosRecientes()
         obtenerSuscripcion()
-        obtenerUsuario()
+     //   obtenerUsuario()
+    }
+
+    private fun observarSesionUsuario() {
+        viewModelScope.launch {
+            //flow real que exponga usersessionmanager
+            userSessionManager.sessionState.collect { session ->
+                android.util.Log.d ("Accountvm", "sesion userId=${session.userId} session=$session")
+                val currentId = session.userId
+                _uiState.update { it.copy(userId = currentId)}
+                if (currentId != null){
+                    obtenerUsuario(currentId)
+                }
+            }
+        }
     }
 
     fun obtenerPedidosRecientes() {
@@ -63,27 +81,33 @@ class AccountViewModel : ViewModel() {
     }
     fun obtenerSuscripcion(){
         viewModelScope.launch {
-             val result = subscriptionRepository.getSubscriptionDetails()
-             result.onSuccess { subscription ->
+             val result = subscriptionRepository.getSubscriptions()
+             result.onSuccess { suscriptions ->
                  _uiState.update { currentState ->
-                     currentState.copy(subscription = subscription)
+                     currentState.copy(subscription = suscriptions.firstOrNull())
                    }
             }
         }
     }
-    fun obtenerUsuario() {
+    fun obtenerUsuario(userId: Int? = userSessionManager.currentUserId) {
         viewModelScope.launch {
+            android.util.Log.e("Accountvm", "antes de val de obtenerusuario usuario param=${userId} session=${userSessionManager.currentUserId}")
+            val id = userId ?: userSessionManager.currentUserId ?: return@launch
             try {
                 // Llama a tu función del repositorio que trae la información del usuario
-                val user = userRepository.obtenerUsuarioPorId(1)
-                // futuro sera el idusuario de cuando ingrese
-
-                // Actualizas el estado con el nombre obtenido
-                _uiState.update { currentState ->
-                    currentState.copy(userName = user.name) // Asegúrate de usar la propiedad correcta de tu modelo
+                val user = userRepository.obtenerUsuarioPorId(id)
+                _uiState.update { current ->
+                    current.copy(
+                        userId = id,
+                        userName = user.name.orEmpty()
+                    )
                 }
             } catch (e: Exception) {
                 // Manejo de error si falla
+                android.util.Log.e("Accountvm", "error id=$id",e)
+                _uiState.update { current ->
+                    current.copy(userId = id)
+                }
             }
         }
     }

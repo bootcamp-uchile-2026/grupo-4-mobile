@@ -4,42 +4,54 @@ import com.example.lasobremesa.data.model.Carrito
 import com.example.lasobremesa.data.model.Cart_Item
 
 data class CartResponseDto(
-    val cartId: Int,
-    val userId: Int,
-    val items: List<CartItemResponseDto>,
-    val totalItems: Int,
-    val totalPrice: Int
+    val cartId: Int? = null,
+    val userId: Int? = null,
+    val items: List<CartItemResponseDto>? = null,
+    val totalItems: Int? = null,
+    val totalPrice: Int? = null
 )
+
+// Backend lo devuelve y pueden venir nulos
 data class CartItemResponseDto(
-    val itemId: Int,
-    val itemName: String,
-    val unitPrice: Int,
-    val quantity: Int,
-    val subtotal: Int
+    val itemId: Int? = null,
+    val itemName: String? = null,
+    val unitPrice: Int? = null,
+    val quantity: Int? = null,
+    val subtotal: Int? = null
 )
+
+data class AddCartItemRequest(
+    val itemId: Int,
+    val quantity: Int
+)
+
 /**
- * Transforma el DTO de respuesta del carrito al modelo de datos de la app.
+ * Transforma el DTO de cada ítem al modelo Cart_Item.
  */
-fun CartResponseDto.toDomain(): Carrito {
-    return Carrito(
-        id = this.cartId,
-        userId = this.userId,
-        items = this.items.map { it.toDomain() },
-        totalItems = this.totalItems,
-        totalprice = this.totalPrice
+fun CartItemResponseDto.toDomain(): Cart_Item {
+    val safeQuantity = this.quantity ?: 1
+    val safeUnitPrice = this.unitPrice ?: 0
+    return Cart_Item(
+        itemId = this.itemId ?: 0,
+        itemName = this.itemName ?: "Producto",
+        unitPrice = safeUnitPrice,
+        quantity = safeQuantity,
+        subtotal = this.subtotal ?: (safeUnitPrice * safeQuantity)
     )
 }
 
 /**
- * Transforma el DTO de cada ítem al modelo Cart_Item.
- * (Nota: Si en el futuro necesitas usar el `unitPrice`, puedes agregarlo también a tu data class Cart_Item).
+ * Transforma el DTO de respuesta del carrito al modelo de datos de la app.
  */
-fun CartItemResponseDto.toDomain(): Cart_Item {
-    return Cart_Item(
-        itemId = this.itemId,
-        itemName = this.itemName,
-        unitPrice = this.unitPrice,
-        quantity = this.quantity,
-        subtotal = this.subtotal
+fun CartResponseDto.toDomain(): Carrito {
+    val domainItems: List<Cart_Item> = this.items.orEmpty().map { dto ->
+        dto.toDomain()
+    }
+    return Carrito(
+        id = this.cartId ?: 0,
+        userId = this.userId ?: 0,
+        items = domainItems,
+        totalItems = this.totalItems ?: domainItems.sumOf { item -> item.quantity },
+        totalprice = this.totalPrice ?: domainItems.sumOf { item -> item.subtotal }
     )
 }

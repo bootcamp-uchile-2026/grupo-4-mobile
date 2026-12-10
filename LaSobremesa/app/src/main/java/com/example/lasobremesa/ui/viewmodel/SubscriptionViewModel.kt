@@ -6,45 +6,51 @@ package com.example.lasobremesa.ui.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.lasobremesa.data.model.Subscription
-import com.example.lasobremesa.data.repository.SubscriptionRepository
+import com.example.lasobremesa.data.repository.SuscripcionRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
+data class SubscriptionUiState(
+    val isLoading: Boolean = false,
+    val subscriptions: List<Subscription> = emptyList(),
+    val errorMessage: String? = null
+)
+
 class SubscriptionViewModel(
-    private val subscriptionRepository: SubscriptionRepository = SubscriptionRepository()
+    private val repository: SuscripcionRepository
 ) : ViewModel() {
 
-    // Estado inicial vacío o genérico mientras carga el repositorio
-    private val _uiState = MutableStateFlow<Subscription?>(null)
-    val uiState: StateFlow<Subscription?> = _uiState.asStateFlow()
+    private val _uiState = MutableStateFlow(SubscriptionUiState())
+    val uiState: StateFlow<SubscriptionUiState> = _uiState.asStateFlow()
 
     init {
-        loadSubscriptionData()
+        loadSubscriptions()
     }
 
-    fun loadSubscriptionData() {
+    fun loadSubscriptions() {
         viewModelScope.launch {
-            subscriptionRepository.getSubscriptionDetails().onSuccess { subscription ->
-                _uiState.value = subscription
-            }
-        }
-    }
-
-    fun togglePauseSubscription() {
-        _uiState.update { currentState ->
-            currentState?.let {
-                val newStatus = if (it.status.uppercase() == "ACTIVA") "PAUSADA" else "ACTIVA"
-                it.copy(status = newStatus)
-            }
-        }
-    }
-
-    fun cancelSubscription() {
-        _uiState.update { currentState ->
-            currentState?.copy(status = "CANCELADA")
+            _uiState.update { it.copy(isLoading = true, errorMessage = null) }
+            repository.getSubscriptions()
+                .onSuccess { list ->
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            subscriptions = list,
+                            errorMessage = null
+                        )
+                    }
+                }
+                .onFailure { throwable ->
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            errorMessage = throwable.message ?: "No se pudieron cargar las suscripciones"
+                        )
+                    }
+                }
         }
     }
 }

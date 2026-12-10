@@ -1,5 +1,6 @@
 package com.example.lasobremesa.data.repository
 
+import android.util.Log
 import com.example.lasobremesa.data.model.Product
 import com.example.lasobremesa.data.network.LaSobremesaApiService
 import com.example.lasobremesa.data.network.Mapper.toDomain
@@ -25,6 +26,18 @@ class ProductRepository {
             e.printStackTrace()
             println("ERROR_API: ${e.message}")
             null
+        }
+    }
+    //3. productos top ventas
+    suspend fun getTopSellingProducts(): List<Product> {
+        return try {
+            val apiResponseList = apiService.obtenerProductosmasvendidos()
+            Log.d("top", apiResponseList.map { "${it.nombre}: ${it.valoracion}" }.toString())
+            apiResponseList.map { it.toDomain() }
+        } catch (e: Exception) {
+            e.printStackTrace()
+            println("ERROR_API: ${e.message}")
+            emptyList()
         }
     }
 }

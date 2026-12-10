@@ -7,6 +7,8 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.lasobremesa.data.model.Order
+import com.example.lasobremesa.data.network.LaSobremesaApiService
+import com.example.lasobremesa.data.network.RetrofitClient
 import com.example.lasobremesa.data.repository.OrderRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -33,7 +35,7 @@ class OrderDetailViewModel(
         viewModelScope.launch {
            try {
                 val respuesta = repository.obtenerPedidoPorId(id)
-                    //RetrofitClient.instance.create(LaSobremesaApiService::class.java).ObtenerPedidoPorId(id)
+                        // RetrofitClient.instance.create(LaSobremesaApiService::class.java).ObtenerPedidoPorId(id)
                 _pedidoState.value = respuesta
             } catch (e: Exception) {
                 e.printStackTrace()

@@ -4,16 +4,27 @@ import com.example.lasobremesa.data.model.Carrito
 import com.example.lasobremesa.data.model.Cart_Item
 import com.example.lasobremesa.data.model.Category
 import com.example.lasobremesa.data.model.Datos_despacho
+import com.example.lasobremesa.data.model.LoginRequest
+import com.example.lasobremesa.data.model.LoginResponseDto
 import com.example.lasobremesa.data.model.Order
+import com.example.lasobremesa.data.network.Mapper.AddCartItemRequest
+import com.example.lasobremesa.data.network.Mapper.CartItemResponseDto
+import com.example.lasobremesa.data.network.Mapper.CartResponseDto
 import com.example.lasobremesa.data.network.Mapper.CategoryApiResponse
+import com.example.lasobremesa.data.network.Mapper.RegisterUserRequestDto
 import com.example.lasobremesa.data.network.Mapper.Metodos_pagos
+import com.example.lasobremesa.data.network.Mapper.OrderResponseDto
 import com.example.lasobremesa.data.network.Mapper.ProducerApiResponse
 import com.example.lasobremesa.data.network.Mapper.ProductApiResponse
+import com.example.lasobremesa.data.network.Mapper.ReviewApiResponse
+import com.example.lasobremesa.data.network.Mapper.SubscriptionResponseDto
+import com.example.lasobremesa.data.network.Mapper.UpdateUserRequestDto
 import com.example.lasobremesa.data.network.Mapper.UserApiResponse
 import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.DELETE
 import retrofit2.http.GET
+import retrofit2.http.PATCH
 import retrofit2.http.POST
 import retrofit2.http.PUT
 import retrofit2.http.Path
@@ -25,6 +36,10 @@ interface LaSobremesaApiService {
     //PRODUCTOS
     @GET("productos")
     suspend fun obtenerProductos(): List<ProductApiResponse>
+
+    @GET("productos/top-ventas")
+    suspend fun obtenerProductosmasvendidos(): List<ProductApiResponse>
+
     @GET("productos/{id}")
     suspend fun obtenerProductoPorId(@Path("id") id: Int): ProductApiResponse
 
@@ -36,9 +51,8 @@ interface LaSobremesaApiService {
 
     //CARRITO
     @GET("carrito")
-    suspend fun obtenerCarrito(): Response<Carrito> // Reemplaza CarritoModel por tu clase de datos
+    suspend fun obtenerCarrito(): Response<CartResponseDto>
 
-    // DELETE /carrito - Vaciar carrito
     @DELETE("carrito")
     suspend fun vaciarCarrito(): Response<Unit>
 
@@ -52,17 +66,9 @@ interface LaSobremesaApiService {
                                            @Query("quantity") quantity: Int
     ): Response<Unit>
 
-    //ITEM CARRITO
-    // GET /carrito/items - Obtener items del carrito
-    @GET("carrito/items")
-    suspend fun obtenerItemsDelCarrito(): Response<List<Cart_Item>>
-
-    // GET /carrito/items/{id} - Obtener item del carrito por ID
-    @GET("carrito/items/{id}")
-    suspend fun obtenerItemPorId(@Path("id") id: String): Response<Cart_Item>
-
     @POST("carrito/items")
-    suspend fun crearItemEnCarrito(@Body item:Cart_Item): Response<Cart_Item>
+    suspend fun crearItemEnCarrito(@Body request: AddCartItemRequest
+    ): Response <CartItemResponseDto>
 
     // DELETE /carrito/items/{usuarioId}/{itemId} - Eliminar item del carrito
     @DELETE("carrito/items/{usuarioId}/{itemId}")
@@ -76,7 +82,7 @@ interface LaSobremesaApiService {
     // PEDIDOS
     // GET /PEDIDOS/OBTENER PEDIDOS
     @GET("pedidos")
-    suspend fun obtenerPedidos(): List<Order>
+    suspend fun obtenerPedidos(): List<OrderResponseDto>
 
     // GET PEDIDOS POR ID
     @GET("pedidos/{id}")
@@ -97,13 +103,39 @@ interface LaSobremesaApiService {
     // USUARIO
    // GET usuario
     @GET ("Usuarios")
-    suspend fun obtenerUsuarios()
+    suspend fun obtenerUsuarios():List<UserApiResponse>
 
    // GET usuario por id
-    @GET ("Usuarios pod id")
+    @GET ("usuarios/{id}")
     suspend fun obtenerUsuariosPorId(
        @Path("id") id: Int
     ): UserApiResponse
+
+    // POST autentificacion usuario
+    @POST ("autenticacion/login")
+    suspend fun login(
+        @Body request: LoginRequest
+    ): Response<LoginResponseDto>
+
+
+    // POST registrar usuario
+    @POST("registro")
+    suspend fun registrarUsuario(
+        @Body request: RegisterUserRequestDto
+    ): UserApiResponse
+
+    //
+    @PATCH("usuarios/{id}")
+    suspend fun actualizarUsuario(
+        @Path("id") id: Int,
+        @Body request: UpdateUserRequestDto
+    ): UserApiResponse
+
+    // PERFIL
+    // GET mi perfil
+    @GET ("usuarios/me")
+    suspend fun obtenerMiPerfil(): UserApiResponse
+
 
     // METODO PAGO USUARIO
     // GET metodo pago por id
@@ -113,8 +145,27 @@ interface LaSobremesaApiService {
     ): Metodos_pagos
 
     // CATEGORIA PRODUCTOS
-    // GET CAYEGORIA
+    // GET CATEGORIA
     @GET ("categorias")
       suspend fun obtenerCategorias(): List<CategoryApiResponse>
 
+   // SUSCRIPCION
+   //GET
+   @GET("suscripciones")
+   suspend fun obtenerSuscripciones(): List<SubscriptionResponseDto>
+
+   @GET("suscripciones/{id}")
+   suspend fun obtenerSuscripcionPorId(
+       @Path("id") id: String
+   ): SubscriptionResponseDto
+
+   // RESENAS
+   //GET
+   @GET("resenas")
+   suspend fun obtenerResenas(): List<ReviewApiResponse>
+
+   @GET("resenas/{id}")
+   suspend fun obtenerResenaPorId(
+       @Path("id") id:String
+   ): ReviewApiResponse
 }

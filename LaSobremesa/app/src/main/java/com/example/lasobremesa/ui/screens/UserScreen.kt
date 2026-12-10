@@ -11,6 +11,7 @@ import androidx.compose.material.icons.filled.CreditCard
 import androidx.compose.material3.*
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -26,14 +27,21 @@ import com.example.lasobremesa.ui.viewmodel.UserViewModel
 @Composable
 fun UserScreen(
     userViewModel: UserViewModel = viewModel(),
-    paymentViewModel: PaymentViewModel = viewModel()
+    paymentViewModel: PaymentViewModel = viewModel(),
+    refreshTrigger: Int = 0,
+    onNavigateToDataUser:() -> Unit = {}
 ) {
     // Observamos el estado del usuario proveniente del ViewModel (y por ende del repositorio)
     val user by userViewModel.userState.collectAsState()
     val addresses by userViewModel.addressState.collectAsState()
     val payUiState by paymentViewModel.payUiState.collectAsState()
 
-    // Usamos scroll por si el contenido excede el alto de la pantalla en dispositivos móviles
+    LaunchedEffect(refreshTrigger){
+        if (refreshTrigger > 0) {
+            userViewModel.loadUserData()
+        }
+    }
+    // scroll por si el contenido excede el alto de la pantalla en dispositivos móviles
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -58,11 +66,11 @@ fun UserScreen(
             UserDataField(label = "Nombre", value = "${currentUser.name} ${currentUser.surname}")
             UserDataField(label = "Email", value = currentUser.email)
             UserDataField(label = "Teléfono", value = currentUser.phone)
-            UserDataField(label = "RUT", value = currentUser.rut ?: "No registrado")
+            //UserDataField(label = "RUT", value = currentUser.rut ?: "No registrado")
         }
 
         Button(
-            onClick = { /* TODO: Acción para editar datos */ },
+            onClick = onNavigateToDataUser,
             modifier = Modifier.fillMaxWidth()
         ) {
             Text("Editar datos")

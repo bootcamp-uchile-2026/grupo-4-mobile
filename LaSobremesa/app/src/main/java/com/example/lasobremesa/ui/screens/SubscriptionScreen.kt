@@ -4,209 +4,261 @@
 package com.example.lasobremesa.ui.screens
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.*
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.example.lasobremesa.data.model.Subscription
-import com.example.lasobremesa.ui.viewmodel.AccountViewModel
+import com.example.lasobremesa.ui.viewmodel.SubscriptionViewModel
+import java.text.NumberFormat
+import java.util.Locale
+
+private data class HowItWorksStep(
+    val number: String,
+    val title: String,
+    val description: String
+)
+
+private val howItWorksSteps = listOf(
+    HowItWorksStep(
+        number = "01",
+        title = "Elige tu opción",
+        description = "Encuentra la sobremesa que más se parece a ti."
+    ),
+    HowItWorksStep(
+        number = "02",
+        title = "Recibe cada mes",
+        description = "Una selección de productos artesanales llega directo a tu casa."
+    ),
+    HowItWorksStep(
+        number = "03",
+        title = "Descubre nuevos sabores",
+        description = "Nosotros seleccionamos productos y productores para sorprenderte."
+    ),
+    HowItWorksStep(
+        number = "04",
+        title = "Comparte y disfruta",
+        description = "Arma la mesa, invita a quien quieras y disfruta la sobremesa."
+    )
+)
 
 @Composable
 fun SubscriptionScreen(
-    subscription: Subscription?,
-    viewModel: AccountViewModel
+    viewModel: SubscriptionViewModel,
+    onSubscribeClick: (Subscription) -> Unit,
+    modifier: Modifier = Modifier
 ) {
-    val formattedPrice = subscription?.let { "$%,d".format(it.price).replace(',', '.') } ?: ""
-    val isActive = subscription?.status?.uppercase() == "ACTIVA"
-    val isPaused = subscription?.status?.uppercase() == "PAUSADA"
+    val uiState by viewModel.uiState.collectAsState()
 
-    if (subscription == null) {
-        Box(
-            modifier = Modifier.fillMaxSize(),
-            contentAlignment = Alignment.Center
-        ) {
-            Text("No hay información de suscripción disponible", color = Color(0xFF5A6562))
+    LazyColumn(
+        modifier = modifier.fillMaxSize(),
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 20.dp),
+        verticalArrangement = Arrangement.spacedBy(24.dp)
+    ) {
+        item {
+            HowItWorksSection(steps = howItWorksSteps)
         }
-    } else {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp, vertical = 16.dp)
-        ) {
-            // --- PLAN CONTRATADO ---
-            Text(
-                text = "Plan contratado",
-                fontSize = 13.sp,
-                color = Color(0xFF5A6562)
-            )
-            Spacer(modifier = Modifier.height(4.dp))
-            Text(
-                text = subscription.planName,
-                fontSize = 24.sp,
-                fontWeight = FontWeight.Bold,
-                color = Color(0xFF1A2421)
-            )
-            Spacer(modifier = Modifier.height(4.dp))
-            Text(
-                text = "$formattedPrice/mes · ${subscription.productCount} productos",
-                fontSize = 14.sp,
-                color = Color(0xFF3E4A47)
-            )
 
-            Spacer(modifier = Modifier.height(10.dp))
+        item {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(
+                    text = "Elige tu suscripción!",
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold
+                )
 
-            // Badge de estado
-            Surface(
-                color = Color(0xFFDCE6E3),
-                shape = RoundedCornerShape(16.dp)
+                when {
+                    uiState.isLoading -> {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(220.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            CircularProgressIndicator()
+                        }
+                    }
+
+                    uiState.errorMessage != null -> {
+                        SubscriptionErrorCard(
+                            message = uiState.errorMessage.orEmpty(),
+                            onRetry = { viewModel.loadSubscriptions() }
+                        )
+                    }
+
+                    uiState.subscriptions.isEmpty() -> {
+                        Text(
+                            text = "No hay suscripciones disponibles por el momento.",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+
+                    else -> {
+                        Column(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalArrangement = Arrangement.spacedBy(14.dp)
+                        ) {
+                            uiState.subscriptions.forEach { subscription ->
+                                SubscriptionOptionCard(
+                                    subscription = subscription,
+                                    onSubscribeClick = { onSubscribeClick(subscription) }
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun HowItWorksSection(
+    steps: List<HowItWorksStep>
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        Text(
+            text = "¿Cómo funciona la suscripción?",
+            style = MaterialTheme.typography.titleSmall,
+            fontWeight = FontWeight.Bold
+        )
+
+        steps.forEachIndexed { index, step ->
+            val isLast = index == steps.lastIndex
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.Top
             ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .size(7.dp)
-                            .background(
-                                color = if (isActive) Color(0xFF0E3B33) else Color(0xFFB00020),
-                                shape = CircleShape
+                    Surface(
+                        modifier = Modifier.size(34.dp),
+                        shape = CircleShape,
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Text(
+                                text = step.number,
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.SemiBold
                             )
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
+                        }
+                    }
+                    if (!isLast) {
+                        VerticalDivider(
+                            modifier = Modifier.height(36.dp),
+                            thickness = 1.dp,
+                            color = MaterialTheme.colorScheme.outlineVariant
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.width(14.dp))
+
+                Column(
+                    modifier = Modifier.padding(bottom = if (isLast) 0.dp else 12.dp),
+                    verticalArrangement = Arrangement.spacedBy(2.dp)
+                ) {
                     Text(
-                        text = subscription.status.lowercase().replaceFirstChar { it.uppercase() },
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = Color(0xFF0E3B33)
+                        text = step.title,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(
+                        text = step.description,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
+        }
+    }
+}
 
-            Spacer(modifier = Modifier.height(20.dp))
+@Composable
+private fun SubscriptionOptionCard(
+    subscription: Subscription,
+    onSubscribeClick: () -> Unit
+) {
+    val formattedPrice = formatClpPrice(subscription.price)
+    val countLabel = "${subscription.productsId.size} PRODUCTOS AL MES"
 
-            // --- TARJETA: INFORMACIÓN DE TU SUSCRIPCIÓN ---
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .border(
-                        width = 1.dp,
-                        color = Color(0xFF9EB0AB),
-                        shape = RoundedCornerShape(12.dp)
-                    )
-                    .padding(18.dp)
-            ) {
-                Text(
-                    text = "Información de tu suscripción",
-                    fontSize = 17.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = Color(0xFF1A2421)
-                )
-
-                Spacer(modifier = Modifier.height(16.dp))
-
-                SubscriptionDetailItem(
-                    label = "Próxima entrega",
-                    value = if (isPaused && subscription.pausedUntilText != null) subscription.pausedUntilText else subscription.nextDelivery
-                )
-                SubscriptionDetailItem(
-                    label = "Próximo cobro",
-                    value = subscription.pausedUntilText ?: subscription.nextDelivery
-                    //nextBillingDate
-                )
-                SubscriptionDetailItem(
-                    label = "Dirección de despacho",
-                    value = subscription.shippingAddress
-                )
-                SubscriptionDetailItem(
-                    label = "Método de pago",
-                    value = subscription.paymentMethod,
-                    isLast = true
-                )
-            }
-
-            Spacer(modifier = Modifier.height(24.dp))
-
-            // --- SECCIÓN: TU KIT DE BIENVENIDA ---
+    Card(
+        modifier = Modifier.width(290.dp),
+        shape = RoundedCornerShape(16.dp),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
             Text(
-                text = "Tu kit de bienvenida",
-                fontSize = 17.sp,
-                fontWeight = FontWeight.Bold,
-                color = Color(0xFF1A2421)
+                text = countLabel,
+                style = MaterialTheme.typography.labelSmall,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-            Spacer(modifier = Modifier.height(2.dp))
             Text(
-                text = "Indoor — En casa: Portavelas y Copas",
-                fontSize = 13.sp,
-                color = Color(0xFF5A6562)
+                text = subscription.planName,
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold
+            )
+            Text(
+                text = subscription.description,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
-                text = subscription.welcomeKitStatus,
-                fontSize = 14.sp,
-                fontWeight = FontWeight.SemiBold,
-                color = Color(0xFF1A2421)
+                text = "$$formattedPrice / mes",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold
             )
-
-            Spacer(modifier = Modifier.height(24.dp))
-
-            // --- BOTONES DE ACCIÓN ---
             Button(
-                onClick = { /* onManageClick */ },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(48.dp),
+                onClick = onSubscribeClick,
+                enabled = subscription.enabled,
+                modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(8.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0E6858))
-            ) {
-                Text(
-                    text = "Gestionar suscripción",
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight.Medium,
-                    color = Color.White
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Color(0xFF1F6E5A)
                 )
-            }
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            OutlinedButton(
-                onClick = { viewModel.togglePauseSubscription() },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(48.dp),
-                shape = RoundedCornerShape(8.dp),
-                border = BorderStroke(1.dp, Color(0xFF7B8E89))
             ) {
                 Text(
-                    text = if (isPaused) "Reactivar suscripción" else "Pausar suscripción",
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight.Medium,
-                    color = Color(0xFF1A2421)
-                )
-            }
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            TextButton(
-                onClick = { viewModel.cancelSubscription() },
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text(
-                    text = "Cancelar suscripción",
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.Medium,
-                    color = Color(0xFF2B3A36)
+                    text = if (subscription.enabled) "Suscribirme" else "No disponible"
                 )
             }
         }
@@ -214,25 +266,30 @@ fun SubscriptionScreen(
 }
 
 @Composable
-private fun SubscriptionDetailItem(
-    label: String,
-    value: String,
-    isLast: Boolean = false
+private fun SubscriptionErrorCard(
+    message: String,
+    onRetry: () -> Unit
 ) {
-    Text(
-        text = label,
-        fontSize = 12.sp,
-        color = Color(0xFF5A6562)
-    )
-    Spacer(modifier = Modifier.height(2.dp))
-    Text(
-        text = value,
-        fontSize = 14.sp,
-        fontWeight = FontWeight.SemiBold,
-        color = Color(0xFF1A2421)
-    )
-    if (!isLast) {
-        Spacer(modifier = Modifier.height(14.dp))
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(12.dp)
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Text(
+                text = message,
+                style = MaterialTheme.typography.bodyMedium
+            )
+            OutlinedButton(onClick = onRetry) {
+                Text("Reintentar")
+            }
+        }
     }
 }
 
+private fun formatClpPrice(amount: Int): String {
+    val formatter = NumberFormat.getNumberInstance(Locale("es", "CL"))
+    return formatter.format(amount)
+}

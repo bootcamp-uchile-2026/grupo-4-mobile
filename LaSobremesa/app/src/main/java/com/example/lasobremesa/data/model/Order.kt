@@ -8,8 +8,8 @@ data class Order_Item(
     val productName: String,
     val priceUnit: Int,
     val cantidad: Int,
-    val subtotal: Int,
-    val image: Int // agregado
+    val subtotal: Int
+   // val image: Int // agregado
 )
 data class Order(
     val id: Int,
@@ -18,7 +18,7 @@ data class Order(
     val totalItems: Int,
     val totalPrice: Int,
     val estado: String,
-    val date: String,
+    val date: String
 )
 
 data class Detail_Order(

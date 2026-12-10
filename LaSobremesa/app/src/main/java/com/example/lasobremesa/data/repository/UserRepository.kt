@@ -1,40 +1,114 @@
 package com.example.lasobremesa.data.repository
 
-import com.example.lasobremesa.data.network.LaSobremesaApiService
+import com.example.lasobremesa.data.model.LoginRequest
+import com.example.lasobremesa.data.model.LoginResponseDto
+import com.example.lasobremesa.data.model.ProfileUser
+import com.example.lasobremesa.data.network.Mapper.UpdateUserRequestDto
 import com.example.lasobremesa.data.model.User
+import com.example.lasobremesa.data.network.LaSobremesaApiService
+import com.example.lasobremesa.data.network.Mapper.toDomain
+import com.example.lasobremesa.data.network.Mapper.toRegisterUserRequestDto
+import com.example.lasobremesa.data.session.SessionProvider
+import com.example.lasobremesa.data.session.UserSessionManager
 
 class UserRepository(
-    private val apiService: LaSobremesaApiService? = null
+    private val apiService: LaSobremesaApiService,
+    private val sessionManager: UserSessionManager = SessionProvider.userSessionManager
 ) {
-    /**
-     * Obtiene la lista completa de usuarios y mapea cada uno al modelo de dominio (User).
-     */
-    /*suspend fun obtenerUsuarios(): List<User> {
-        // 1. Llama al endpoint GET de la lista
-        val responseList = apiService.obtenerUsuarios()
+    fun userIdFlow() = sessionManager.userId
 
-        // 2. Mapea cada elemento de la lista al modelo de dominio de tu app
+    // Obtiene la lista completa de usuarios y mapea cada uno al modelo de dominio (User)
+    suspend fun obtenerUsuarios(): List<User> {
+        val responseList = apiService.obtenerUsuarios()
         return responseList.map { it.toDomain() }
-    }*/
+    }
 
     /**
      * Obtiene un usuario específico por su ID y lo mapea al modelo de dominio (User).
      */
-    suspend fun obtenerUsuarioPorId(id: Int): User {
-        // 1. Llama al endpoint GET por ID
-//        val response = apiService.obtenerUsuariosPorId(id)
-        // 2. Transforma el DTO/ApiResponse al modelo de dominio usando el mapper
-  //      return response.toDomain()
-        val fakeUser = User(
-            id = 1,
-            name = "Camila",
-            surname = "Rojas",
-            email = "camila@gmail.cl",
-            phone = "+56 9 1234 5678",
-            rut = "12.345.678-9",
-            rol = "CLIENTE",
-            password = null
-        )
-        return fakeUser
+    suspend fun obtenerUsuarioPorId(id: Int? = sessionManager.currentUserId): User {
+        val targetId = requireNotNull(id) { "no hay usuario disponible" }
+        val response = apiService.obtenerUsuariosPorId(id = targetId)
+        return response.toDomain()
+    }
+
+    // Obtiene perfil usuario
+    suspend fun obtenerMiPerfil(): User {
+        val response = apiService.obtenerMiPerfil()
+        return response.toDomain()
+    }
+
+    suspend fun actualizarUsuario(
+        id: Int? = sessionManager.currentUserId,
+        request: UpdateUserRequestDto
+    ): User {
+        val targetId = requireNotNull(id) { "no hay usuario" }
+        val response = apiService.actualizarUsuario(id = targetId, request = request)
+        return response.toDomain()
+    }
+
+    suspend fun registrarUsuario(
+        profileUser: ProfileUser,
+        fallbackPassword: String = ""
+    ): Result<User> {
+        return try {
+            val requestDto = profileUser.toRegisterUserRequestDto(
+                fallbackPassword = fallbackPassword
+            )
+            val response = apiService.registrarUsuario(request = requestDto)
+            Result.success(response.toDomain())
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    // Login y guardado de sesión
+    suspend fun login(email: String, password: String): Result<LoginResponseDto> {
+        return try {
+            val response = apiService.login(
+                LoginRequest(
+                    email = email,
+                    password = password
+                )
+            )
+
+            if (!response.isSuccessful) {
+                val errorDetail = response.errorBody()?.string()
+                return Result.failure(Exception(errorDetail?.ifBlank { null }
+                    ?: "Error ${response.code()}:email o contraseña incorrectos")
+                )
+            }
+
+            val body = response.body()
+                ?: return Result.failure(Exception("Respuesta vacía del servidor"))
+            // paso 1
+            val resolvedToken = body.token
+            val resolvedEmail = body.email?.ifBlank { null } ?: email
+            sessionManager.saveSession(
+                userId = body.userId,
+                token = resolvedToken,
+                email = resolvedEmail
+            )
+            // paso 2
+            if (!resolvedToken.isNullOrBlank()) {
+                try {
+                    val profile = apiService.obtenerMiPerfil()
+                    sessionManager.saveSession(
+                        userId = profile.id ?: body.userId,
+                        token = resolvedToken,
+                        email = profile.email?.ifBlank {null} ?: resolvedEmail
+                    )
+                } catch (_: Exception) {
+                    // Si falla la consulta de perfil, conservamos al menos el token y el email
+                }
+            }
+            Result.success(body)
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    fun logout() {
+        sessionManager.clear()
     }
 }

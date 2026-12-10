@@ -52,11 +52,11 @@ class CartViewModel : ViewModel() {
     }
 
     // Función para obtener los ítems desde la API del servidor
-    fun fetchCartItems() {
+    /*fun fetchCartItems() {
         viewModelScope.launch {
             try {
                 // Realiza la llamada GET al endpoint /carrito/items
-                val response = RetrofitClient.apiService.obtenerItemsDelCarrito()
+                val response = RetrofitClient.apiService.obteneritemdelCarrito()
                 if (response.isSuccessful) {
                     response.body()?.let { itemsList ->
                         // Actualiza el valor en el repositorio o estado global
@@ -67,7 +67,7 @@ class CartViewModel : ViewModel() {
                 e.printStackTrace()
             }
         }
-    }
+    }*/
 
     fun updateQuantity(itemId: Int, quantity: Int) {
         CartRepository.updateQuantity(itemId, quantity)

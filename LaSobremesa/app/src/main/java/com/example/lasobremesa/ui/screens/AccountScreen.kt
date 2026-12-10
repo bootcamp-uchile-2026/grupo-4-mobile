@@ -19,6 +19,7 @@ import androidx.navigation.NavHostController
 import com.example.lasobremesa.data.model.Subscription
 import com.example.lasobremesa.ui.screens.Order.AllOrdersScreen
 import com.example.lasobremesa.ui.screens.Order.SummaryTabContent
+import com.example.lasobremesa.ui.viewmodel.SubscriptionViewModel
 
 @Composable
 fun AccountScreen(
@@ -29,7 +30,10 @@ fun AccountScreen(
     val state by viewModel.uiState.collectAsState()
 
     // Lista de pestañas que aparecen en tu diseño superior
-    val tabs = listOf("Resumen", "Pedidos", "Suscripción", "Datos", "Favoritos")
+    val tabs = listOf("Resumen", "Pedidos", "Suscripción", "Datos")
+        //, "Favoritos")
+    var showEditUserScreen by remember {mutableStateOf(false)}
+    var refreshUserTrigger by remember { mutableIntStateOf(0)}
 
     ScreenContainer {
          // --- MENÚ DE PESTAÑAS HORIZONTAL ---
@@ -38,13 +42,7 @@ fun AccountScreen(
             edgePadding = 0.dp,
             containerColor = Color.Transparent,
             contentColor = MaterialTheme.colorScheme.primary,
-            /*indicator = { tabPositions ->
-                TabRowDefaults.Indicator(
-                    modifier = Modifier.tabIndicatorOffset(tabPositions[viewModel.selectedTabIndex]),
-                    color = MaterialTheme.colorScheme.primary
-                )
-            }*/
-        ) {
+            ) {
             tabs.forEachIndexed { index, title ->
                 Tab(
                     selected = viewModel.selectedTabIndex == index,
@@ -69,16 +67,33 @@ fun AccountScreen(
             }
             1 -> {
                 // PESTAÑA 1: PEDIDOS
-                OrdersTabContent(navController = navController,viewModel = viewModel)
+                OrdersTabContent(navController = navController, viewModel = viewModel)
             }
             2 -> {
                 // PESTAÑA 2: SUSCRIPCIÓN
-                SubscriptionTabContent(subscription = state.subscription, viewModel = viewModel)
+                 /*SubscriptionTabContent(
+                    subscription = state.subscription,
+                    subscriptionViewModel = subscriptionViewModel,
+                    onSubscribeClick = { _ -> }
+                )*/
+                Text(
+                    text = "Aun no tienes una suscripcion asociada a tu cuenta.",
+                    style = MaterialTheme.typography.bodyLarge,
+                    modifier = Modifier.padding(16.dp)
+                )
             }
             3 -> {
                 // PESTAÑA 3: DATOS
-                //DataTabContent()
-                UserScreen()
+                if (showEditUserScreen){
+                    DataUserScreen(onNavigateBack = {
+                        showEditUserScreen = false
+                        refreshUserTrigger++}
+                    )
+                } else {
+                UserScreen(
+                    refreshTrigger = refreshUserTrigger,
+                    onNavigateToDataUser = {showEditUserScreen = true})
+            }
             }
             4 -> {
                 // PESTAÑA 4: FAVORITOS
@@ -110,11 +125,12 @@ fun OrdersTabContent(navController: NavHostController, viewModel: AccountViewMod
 @Composable
 fun SubscriptionTabContent(
     subscription: Subscription?,
-    viewModel: AccountViewModel
+    subscriptionViewModel: SubscriptionViewModel,
+    onSubscribeClick: (Subscription) -> Unit = {}
 ){
     SubscriptionScreen(
-    subscription = subscription,
-    viewModel = viewModel
+       viewModel = subscriptionViewModel,
+       onSubscribeClick = onSubscribeClick
     )
 }
 

@@ -3,16 +3,13 @@
 //
 package com.example.lasobremesa.data.model
 
-data class Subscription(  // revisar
-    val id: Int,
+data class Subscription(
+    val id: String,
+    val description: String,
     val planName: String,
     val price: Int,
-    val productCount: Int,
-    val status: String, // "ACTIVA", "PAUSADA", "CANCELADA"
-    val nextDelivery: String,
-    val pausedUntilText: String?,
-    val nextBillingDate: String?,
-    val shippingAddress: String,
-    val paymentMethod: String,
-    val welcomeKitStatus: String
+    val productsId: List<Int> = emptyList(),
+    val enabled: Boolean
 )
+
+

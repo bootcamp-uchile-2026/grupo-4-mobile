@@ -47,7 +47,7 @@ fun SummaryTabContent(
             .padding(bottom = 16.dp)
     ) {
         // Saludo
-        Text(text = "Hola, ${state.userName}", style = MaterialTheme.typography.titleLarge)
+        Text(text = "Hola, ${state.userName.ifBlank{ "usuario" }}", style = MaterialTheme.typography.titleLarge)
         Spacer(modifier = Modifier.height(16.dp))
 
         // Tarjeta de Suscripción Activa

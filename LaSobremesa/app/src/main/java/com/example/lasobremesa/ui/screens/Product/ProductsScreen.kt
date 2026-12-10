@@ -23,6 +23,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -78,8 +79,9 @@ fun CatalogScreen(
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 items(state.products) { Product ->
-                    val nombreProductor =
-                        state.nombresProveedores[Product.producerId] ?: "Cargando proveedor..."
+                    val nombreProductor = state.nombresProveedores[Product.producerId]
+                            ?: state.producersById[Product.producerId]?.name
+                            ?: "Cargando proveedor..."
                     ProductCard(
                         Producto = Product,
                         producerName = nombreProductor,

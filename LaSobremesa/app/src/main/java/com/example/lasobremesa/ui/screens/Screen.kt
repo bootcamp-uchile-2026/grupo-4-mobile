@@ -50,10 +50,21 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import kotlinx.coroutines.launch
 import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material.icons.filled.ExitToApp
+import com.example.lasobremesa.data.network.RetrofitClient
+import com.example.lasobremesa.data.repository.ProducerRepository
+import com.example.lasobremesa.data.repository.SuscripcionRepository
+import com.example.lasobremesa.data.repository.UserRepository
+import com.example.lasobremesa.data.session.SessionProvider
 import com.example.lasobremesa.ui.screens.Order.OrderDetailScreen
 import com.example.lasobremesa.ui.screens.Product.CatalogScreen
 import com.example.lasobremesa.ui.screens.Product.ProductDetailScreen
+import com.example.lasobremesa.ui.viewmodel.AccountViewModel
+import com.example.lasobremesa.ui.viewmodel.LoginViewModel
+import com.example.lasobremesa.ui.viewmodel.LoginViewModelFactory
 import com.example.lasobremesa.ui.viewmodel.OrderDetailViewModel
+import com.example.lasobremesa.ui.viewmodel.ProducersViewModel
+import com.example.lasobremesa.ui.viewmodel.SubscriptionViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -116,11 +127,14 @@ fun MainScreen(mainViewModel: MainViewModel = viewModel()) {
                     selected = false,
                     onClick = {
                         scope.launch { drawerState.close() }
+                        SessionProvider.userSessionManager.clear()
                         navController.navigate("login") {
-                            popUpTo(0) // Limpia el stack de navegación
+                            popUpTo(0) { inclusive = true}// Limpia el stack de navegación
                         }
                     },
-                    icon = { Icon(Icons.Default.ExitToApp, contentDescription = "Cerrar sesión") },
+                    icon = { Icon(
+                        imageVector = Icons.Default.ExitToApp,
+                        contentDescription = "Cerrar sesión") },
                     modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding)
                 )
             }
@@ -200,7 +214,7 @@ fun MainScreen(mainViewModel: MainViewModel = viewModel()) {
                     modifier = Modifier
                         .fillMaxWidth()
                         .wrapContentSize(Alignment.BottomEnd) // Lo alinea abajo a la derecha (ajusta según prefieras)
-                        .offset(x = (-50).dp, y = (-10).dp)
+                        //.offset(x = (-50).dp, y = (-10).dp)
                 )
                 {
                     // El menú que se despliega al presionarlo
@@ -224,7 +238,9 @@ fun MainScreen(mainViewModel: MainViewModel = viewModel()) {
                             },
                             onClick = {
                                 expandedMenu = false
-                                navController.navigate("suscripcion_route") // Reemplaza con tu ruta real
+                                navController.navigate("suscripcion.route") {
+                                    launchSingleTop = true
+                                }
                             }
                         )
                         DropdownMenuItem(
@@ -233,7 +249,7 @@ fun MainScreen(mainViewModel: MainViewModel = viewModel()) {
                                     Text(
                                         "Historia de productores",
                                         fontWeight = FontWeight.Bold,
-                                        style = MaterialTheme.typography.bodyLarge
+                                        style = MaterialTheme.typography.bodyMedium
                                     )
                                     Text(
                                         "Conoce a quienes hay detrás de cada producto",
@@ -243,7 +259,7 @@ fun MainScreen(mainViewModel: MainViewModel = viewModel()) {
                             },
                             onClick = {
                                 expandedMenu = false
-                                navController.navigate("historia_route") // Reemplaza con tu ruta real
+                                navController.navigate("historia_productores")
                             }
                         )
                         DropdownMenuItem(
@@ -255,14 +271,14 @@ fun MainScreen(mainViewModel: MainViewModel = viewModel()) {
                                         style = MaterialTheme.typography.bodyLarge
                                     )
                                     Text(
-                                        "Tus productos guardados",
+                                        "Los productos más preferidos",
                                         style = MaterialTheme.typography.labelSmall
                                     )
                                 }
                             },
                             onClick = {
                                 expandedMenu = false
-                                navController.navigate("favoritos_route") // Reemplaza con tu ruta real
+                                navController.navigate("favoritos_route")
                             })
                     }
                 }
@@ -332,6 +348,59 @@ fun MainScreen(mainViewModel: MainViewModel = viewModel()) {
                     AccountScreen(
                         navController = navController,
                         onNavigate = { route -> navController.navigate(route) }
+                    )
+                }
+
+                composable("suscripcion.route") {
+                    val repository = remember { SuscripcionRepository(RetrofitClient.apiService) }
+                    val subscriptionViewModel: SubscriptionViewModel = viewModel{
+                        SubscriptionViewModel(repository)
+                    }
+
+                    SubscriptionScreen(
+                        viewModel = subscriptionViewModel,
+                        onSubscribeClick = { subscription ->
+                            //mostrar todas las suscripciones
+                        }
+                    )
+                }
+                composable("historia_productores") {
+                    val producerRepository = remember {
+                        ProducerRepository(RetrofitClient.apiService)
+                    }
+                    val producersViewModel: ProducersViewModel = remember {
+                        ProducersViewModel(producerRepository)
+                    }
+                    val uiState by producersViewModel.uiState.collectAsState()
+
+                    ProducersScreen(
+                        uiState = uiState,
+                        onProducerClick = {}
+                    )
+                }
+                composable("favoritos_route") {
+                    FavoritesScreen(
+                        onProductClick = {}
+                    )
+                }
+
+                //ruta perfil
+                composable("profile"){
+                    val userRepository = remember {
+                        UserRepository(RetrofitClient.apiService) }
+                    val factory = remember(userRepository){
+                        LoginViewModelFactory(userRepository) }
+                    val loginViewModel: LoginViewModel = viewModel(factory = factory)
+                    LoginScreen(
+                        onLoginSuccess = {
+                            navController.popBackStack() },
+                        onNavigateToRegister = {
+                            navController.navigate("register") {
+                                launchSingleTop = true } },
+                        onNavigateToForgotPassword = {
+                            navController.navigate("forgot_password") {
+                                launchSingleTop = true } },
+                        viewModel = loginViewModel
                     )
                 }
             } // fin navhost

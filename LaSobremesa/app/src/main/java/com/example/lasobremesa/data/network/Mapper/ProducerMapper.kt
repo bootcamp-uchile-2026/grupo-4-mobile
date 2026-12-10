@@ -1,6 +1,7 @@
 package com.example.lasobremesa.data.network.Mapper
 
 import com.example.lasobremesa.data.model.Producer
+import com.example.lasobremesa.data.model.images_Item
 
 // 1. DTO específico de la API para los productores (basado en el JSON de tu Swagger)
 data class ProducerApiResponse(
@@ -8,7 +9,14 @@ data class ProducerApiResponse(
     val nombre: String,
     val descripcion: String,
     val email: String,
-    val telefono: String
+    val telefono: String,
+    val imagenes: List<ImageApiResponse> = emptyList()
+)
+
+data class ImageApiResponse(
+    val id: Int,
+    val ruta: String,
+    val esPrincipal: Boolean
 )
 
 // 2. Funciones de extensión (Mappers) exclusivas para Producer
@@ -17,10 +25,18 @@ data class ProducerApiResponse(
 fun ProducerApiResponse.toDomain(): Producer {
     return Producer(
         id = this.id,
-        name = this.nombre, // Ajusta "name" si en tu modelo de dominio se llama distinto
+        name = this.nombre,
         description = this.descripcion,
         email = this.email,
-        phone = this.telefono
+        phone = this.telefono,
+        images = this.imagenes.map {it.toDomain() }
+    )
+}
+fun ImageApiResponse.toDomain(): images_Item {
+    return images_Item(
+        id = this.id,
+        route = this.ruta,
+        isMain = this.esPrincipal
     )
 }
 
@@ -31,6 +47,15 @@ fun Producer.toApiResponse(): ProducerApiResponse {
         nombre = this.name,
         descripcion = this.description,
         email = this.email,
-        telefono = this.phone
+        telefono = this.phone,
+        imagenes = this.images.map { it.toApiResponse()}
+    )
+}
+
+fun images_Item.toApiResponse(): ImageApiResponse {
+    return ImageApiResponse(
+        id = this.id,
+        ruta = this.route,
+        esPrincipal = this.isMain
     )
 }

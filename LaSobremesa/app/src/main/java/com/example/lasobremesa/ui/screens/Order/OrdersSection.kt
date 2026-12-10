@@ -3,6 +3,7 @@
 //
 package com.example.lasobremesa.ui.screens.Order
 
+import android.R.attr.contentDescription
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -132,12 +133,12 @@ fun OrdersSection(
                                             .clip(RoundedCornerShape(8.dp))
                                             .background(Color.LightGray)
                                         ) {
-                                        Image(
-                                            painter = painterResource(id = item.image),
-                                            contentDescription = item.productName,
-                                            modifier = Modifier.fillMaxSize(),
-                                            contentScale = ContentScale.Crop
-                                        )
+                                        //Image(
+                                            //painter = painterResource(id = item.image),
+                                            //contentDescription = item.productName,
+                                         //   modifier = Modifier.fillMaxSize(),
+                                            //  contentScale = ContentScale.Crop
+                                        //)
                                     }
                                         Spacer(modifier = Modifier.height(4.dp))
                                         Text(

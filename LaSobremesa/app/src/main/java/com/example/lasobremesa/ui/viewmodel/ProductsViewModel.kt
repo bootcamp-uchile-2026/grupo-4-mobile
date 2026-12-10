@@ -6,6 +6,7 @@ package com.example.lasobremesa.ui.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.lasobremesa.data.model.Category
+import com.example.lasobremesa.data.model.Producer
 import com.example.lasobremesa.data.network.RetrofitClient
 import com.example.lasobremesa.data.repository.CategoryRepository
 import com.example.lasobremesa.data.repository.ProducerRepository
@@ -16,6 +17,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import com.example.lasobremesa.ui.state.CatalogUiState
+import kotlin.collections.emptyMap
 
 class ProductsViewModel : ViewModel() {
 
@@ -23,8 +25,12 @@ class ProductsViewModel : ViewModel() {
     val uiState: StateFlow<CatalogUiState> = _uiState.asStateFlow()
 
     // Mapa de proveedores para la API (ID -> Nombre)
-    private val _nombresProveedores = MutableStateFlow<Map<Int, String>>(emptyMap())
-    val nombresProveedores: StateFlow<Map<Int, String>> = _nombresProveedores
+    private val _nombresProveedores = MutableStateFlow<Map<Int,String>> (emptyMap())
+    val nombresProveedores: StateFlow<Map<Int,String>> = _nombresProveedores.asStateFlow()
+
+    // de productores
+    private val _producersById = MutableStateFlow<Map<Int, Producer>> (emptyMap())
+    val producersById: StateFlow<Map<Int, Producer>> = _producersById.asStateFlow()
 
     private val productRepository = ProductRepository()
     private val categoryRepository = CategoryRepository()
@@ -35,8 +41,12 @@ class ProductsViewModel : ViewModel() {
             try {
                 // 1. Cargamos proveedores de la API
                 val listaProveedores = producerRepository.obtenerProveedores()
-                _nombresProveedores.value = listaProveedores.associate { provider ->
-                    provider.id to provider.name }
+                val mapaProveedores = listaProveedores.associate { it.id to it}
+                val mapaNombres = listaProveedores.associate { it.id to it.name}
+
+                _producersById.value = mapaProveedores
+                _nombresProveedores.value = mapaNombres
+
                 // 2. Cargamos los productos y categorias
                 val listaProductos = productRepository.getProducts()
                 val listaCategorias = categoryRepository.getCategories()
@@ -46,6 +56,8 @@ class ProductsViewModel : ViewModel() {
                         allProducts = listaProductos,
                         products = listaProductos,
                         categories = listaCategorias,
+                        producersById = mapaProveedores,
+                        nombresProveedores = mapaNombres,
                         isLoading = false
                     )
                 }
@@ -58,6 +70,27 @@ class ProductsViewModel : ViewModel() {
                 }
             }
         }
+    }
+    //funcion para obtener proveedor
+    fun getProducerById(producerId: Int): Producer? {
+        return _producersById.value[producerId]
+            //?: _uiState.value.producersById[producerId]
+    }
+
+    suspend fun loadProducerIfNeeded(producerId: Int): Producer? {
+        getProducerById(producerId)?.let { return it }
+        val fetched = producerRepository.obtenerProveedorPorId(producerId)
+        if (fetched != null) {
+            _producersById.update { it + (producerId to fetched) }
+            /* _nombresProveedores.update { it + (producerId to fetched.name) }
+            _uiState.update { state ->
+                state.copy(
+                    producersById = state.producersById + (producerId to fetched),
+                    nombresProveedores = state.nombresProveedores + (producerId to fetched.name)
+                )
+            }*/
+        }
+        return fetched
     }
 
     fun onCategoryToggled(category: String) {

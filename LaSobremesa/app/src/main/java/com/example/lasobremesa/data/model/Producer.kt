@@ -8,5 +8,11 @@ data class Producer(
     val name: String,
     val description: String,
     val email: String,
-    val phone: String
+    val phone: String,
+    val images: List<images_Item>
+)
+data class images_Item(
+    val id: Int,
+    val route: String,
+    val isMain: Boolean
 )
