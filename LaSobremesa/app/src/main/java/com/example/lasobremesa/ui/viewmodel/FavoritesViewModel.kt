@@ -1,3 +1,6 @@
+//LaSobremesa
+//vista de productos favoritos
+//
 package com.example.lasobremesa.ui.viewmodel
 
 import androidx.lifecycle.ViewModel
@@ -30,10 +33,12 @@ class FavoritesViewModel : ViewModel() {
             _isLoading.value = true
             _errorMessage.value = null
             try {
-                val response = RetrofitClient.apiService.obtenerProductosmasvendidos()
-                _productos.value = response
+                val response = RetrofitClient.apiService.obtenerProductosmasvendidos(
+                    orden = "ventas",
+                    limite = 5
+                )
+                _productos.value = response.productos
                     .map { it.toDomain() }
-                    .filter { it.favorito == true }
             } catch (e: Exception) {
                 _errorMessage.value = e.localizedMessage ?: "Error al cargar productos favoritos"
             } finally {

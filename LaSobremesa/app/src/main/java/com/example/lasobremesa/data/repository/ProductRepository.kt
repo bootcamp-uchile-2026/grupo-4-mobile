@@ -29,15 +29,37 @@ class ProductRepository {
         }
     }
     //3. productos top ventas
-    suspend fun getTopSellingProducts(): List<Product> {
+    suspend fun getTopSellingProducts(limit: Int = 5): List<Product> {
         return try {
-            val apiResponseList = apiService.obtenerProductosmasvendidos()
-            Log.d("top", apiResponseList.map { "${it.nombre}: ${it.valoracion}" }.toString())
-            apiResponseList.map { it.toDomain() }
+            val response = apiService.obtenerProductosPaginados(
+                pagina = 1,
+                limite = limit,
+                orden = "ventas"
+            )
+            val productosDto = response.productos
+            Log.d("top", productosDto.map { "${it.nombre}: ${it.valoracion}" }.toString())
+            productosDto.map { it.toDomain() }
         } catch (e: Exception) {
             e.printStackTrace()
             println("ERROR_API: ${e.message}")
             emptyList()
+        }
+    }
+
+
+    suspend fun getTopRatedProducts(limit: Int = 5): Result<List<Product>> {
+        return try {
+            val response = apiService.obtenerProductosPaginados(
+                pagina = 1,
+                limite = limit,
+                orden = "valoracion"
+            )
+            val products = response.productos.map { productDto ->
+                productDto.toDomain()
+            }
+            Result.success(products)
+        } catch (e: Exception) {
+            Result.failure(e)
         }
     }
 }

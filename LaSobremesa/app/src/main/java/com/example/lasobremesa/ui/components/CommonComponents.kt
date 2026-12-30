@@ -3,16 +3,19 @@
 //
 package com.example.lasobremesa.ui.components
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -20,6 +23,9 @@ import androidx.compose.ui.unit.dp
 import com.lasobremesa.ui.theme.LaSobremesaThemeColors
 import com.tuproyecto.ui.shape.AppButtonShapes
 import com.tuproyecto.ui.shape.LaSobremesaShapes
+import java.time.OffsetDateTime
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 
 @Composable
 fun ScreenContainer(
@@ -68,14 +74,19 @@ fun DashboardCard(
     info: String? = null,
     description: String? = null,
     buttonText: String,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = LaSobremesaShapes.medium
+        shape = LaSobremesaShapes.medium,
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.background
+        ),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+        border = BorderStroke(1.dp, Color.Black)
     ) {
-        Column(
-            modifier = Modifier.padding(16.dp)
+        Column(modifier = Modifier.padding(16.dp)
         ) {
             Text(text = title, style = MaterialTheme.typography.labelSmall,
             fontWeight = FontWeight.Normal)
@@ -95,7 +106,6 @@ fun DashboardCard(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            // <--- AQUÍ ES DONDE APLICAS EL BOTÓN CON TU PÍLDORA Y TUS COLORES --->
             Button(
                 onClick = onClick,
                 modifier = Modifier.fillMaxWidth(),
@@ -112,5 +122,15 @@ fun DashboardCard(
                 )
             }
         }
+    }
+}
+
+fun formatOrderDate(rawDate: String): String {
+    return try {
+        val odt = OffsetDateTime.parse(rawDate)
+        val local = odt.atZoneSameInstant(ZoneId.systemDefault())
+        local.format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm"))
+    } catch (_: Exception){
+        rawDate.take(16).replace('T',' ')
     }
 }

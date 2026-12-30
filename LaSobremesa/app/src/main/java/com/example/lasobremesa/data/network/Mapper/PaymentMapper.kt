@@ -1,3 +1,5 @@
+// la Sobremesa
+//
 package com.example.lasobremesa.data.network.Mapper
 
 import com.example.lasobremesa.data.model.Payment
@@ -51,15 +53,9 @@ fun Metodos_pagos.toDomain(): Payment {
         expired = this.vencida
     )
 }
-
 // ============================================================================
 // 3. Funciones de Mapeo Inverso (Dominio [Inglés] a DTO [Español])
 // ============================================================================
-
-/**
- * Traduce tu modelo de dominio (inglés) hacia un DTO (español)
- * para enviar peticiones POST/PUT a la API.
- */
 fun Payment.toRequestDto(): PaymentRequestDto {
     return PaymentRequestDto(
         alias = this.alias,

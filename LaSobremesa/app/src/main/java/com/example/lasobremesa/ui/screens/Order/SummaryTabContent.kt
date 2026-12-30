@@ -3,7 +3,6 @@
 //
 package com.example.lasobremesa.ui.screens.Order
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -30,6 +29,7 @@ import androidx.navigation.NavHostController
 import com.example.lasobremesa.ui.components.DashboardCard
 import com.example.lasobremesa.ui.viewmodel.AccountUiState
 import com.example.lasobremesa.ui.viewmodel.AccountViewModel
+import com.example.lasobremesa.ui.viewmodel.Subscriptions.MySubscriptionUiState
 
 
 @Composable
@@ -37,30 +37,30 @@ fun SummaryTabContent(
     navController: NavHostController,
     state: AccountUiState,
     viewModel: AccountViewModel,
+    subscriptionUiState: MySubscriptionUiState,
     onNavigate: (String) -> Unit
 )
 {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .verticalScroll(rememberScrollState()) // Importante para que permita hacer scroll vertical
+            .verticalScroll(rememberScrollState())
             .padding(bottom = 16.dp)
     ) {
         // Saludo
-        Text(text = "Hola, ${state.userName.ifBlank{ "usuario" }}", style = MaterialTheme.typography.titleLarge)
+        Text(text = if (state.userName.isNotBlank()) "Hola, ${state.userName}" else "Hola",
+            style = MaterialTheme.typography.titleLarge)
         Spacer(modifier = Modifier.height(16.dp))
 
         // Tarjeta de Suscripción Activa
+        val subState = subscriptionUiState
+        val tieneSuscripcion = subState.isAuthenticated && (subState.userSubscription !=null || subState.subscription !=null)
         DashboardCard(
-            title= "SUSCRIPCIÓN ACTIVA",
-            subtitle= "Proxima Caja",
-            info = "22 agosto",
-            //${state.proximaCajaEntrega},
-            buttonText = "Ver suscripción",
-            onClick = { onNavigate("ver_suscripcion") }
+            title= "SUSCRIPCIÓN",
+            subtitle= if (tieneSuscripcion) "SUSCRIPCIÓN ACTIVA" else "SIN SUSCRIPCIÓN",
+            buttonText = "Ver mi suscripción",
+            onClick = { onNavigate("mi_suscripcion.route")}
         )
-
-        Spacer(modifier = Modifier.height(16.dp))
 
     // Grid de Accesos Rápidos simplificado
         val accesos = listOf(
@@ -73,13 +73,17 @@ fun SummaryTabContent(
 
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            accesos.forEach { (titulo, icono, ruta) ->
+            accesos.forEach { (titulo, icono, _) ->
                 Card(
                     modifier = Modifier
                         .weight(1f)
-                        .padding(horizontal = 4.dp)
-                        .clickable { onNavigate(ruta) },
-                    elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+                        .padding(horizontal = 4.dp),
+                     colors = CardDefaults.cardColors(
+                         containerColor = MaterialTheme.colorScheme.background,
+                         contentColor = MaterialTheme.colorScheme.onBackground
+                     ),
+                        //.clickable { onNavigate(ruta) },
+                    elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
                 ) {
                     Column(
                         modifier = Modifier
@@ -101,6 +105,7 @@ fun SummaryTabContent(
             navController = navController,
             state = state,
             viewModel = viewModel,
+            limitToTwo = true,
             onViewAllClick = { onNavigate("AllOrdersScreen") }
         )
     }

@@ -67,7 +67,6 @@ fun ProducersScreen(
                         items = uiState.producers,
                         key = { it.id }
                     ) { producer ->
-                        // Aquí usas tu tarjeta de productor (mostrando nombre, historia/descripción, etc.)
                         ProducerCard(
                             producer = producer,
                             onClick = { onProducerClick(producer) },

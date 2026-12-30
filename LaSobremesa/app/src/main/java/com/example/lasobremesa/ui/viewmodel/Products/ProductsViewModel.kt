@@ -1,23 +1,21 @@
-// LaSobremesa
-// la vista de los productos disponibles
+//laSobremesa
+// vista de catalogo de productos y proveedores
 //
-package com.example.lasobremesa.ui.viewmodel
+package com.example.lasobremesa.ui.viewmodel.Products
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.lasobremesa.data.model.Category
 import com.example.lasobremesa.data.model.Producer
 import com.example.lasobremesa.data.network.RetrofitClient
 import com.example.lasobremesa.data.repository.CategoryRepository
 import com.example.lasobremesa.data.repository.ProducerRepository
 import com.example.lasobremesa.data.repository.ProductRepository
+import com.example.lasobremesa.ui.state.CatalogUiState
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import com.example.lasobremesa.ui.state.CatalogUiState
-import kotlin.collections.emptyMap
 
 class ProductsViewModel : ViewModel() {
 
@@ -25,16 +23,17 @@ class ProductsViewModel : ViewModel() {
     val uiState: StateFlow<CatalogUiState> = _uiState.asStateFlow()
 
     // Mapa de proveedores para la API (ID -> Nombre)
-    private val _nombresProveedores = MutableStateFlow<Map<Int,String>> (emptyMap())
-    val nombresProveedores: StateFlow<Map<Int,String>> = _nombresProveedores.asStateFlow()
+    private val _nombresProveedores = MutableStateFlow<Map<Int, String>>(emptyMap())
+    val nombresProveedores: StateFlow<Map<Int, String>> = _nombresProveedores.asStateFlow()
 
     // de productores
-    private val _producersById = MutableStateFlow<Map<Int, Producer>> (emptyMap())
+    private val _producersById = MutableStateFlow<Map<Int, Producer>>(emptyMap())
     val producersById: StateFlow<Map<Int, Producer>> = _producersById.asStateFlow()
 
     private val productRepository = ProductRepository()
     private val categoryRepository = CategoryRepository()
     private val producerRepository = ProducerRepository(RetrofitClient.apiService)
+    private var currentSearchQuery: String = ""
 
     init {
         viewModelScope.launch {
@@ -62,9 +61,6 @@ class ProductsViewModel : ViewModel() {
                     )
                 }
             } catch (e: Exception) {
-                /* imprime error
-                Log.e("MI_APP_ERROR", "ERROR CARGA DATOS: ${e.message}")
-                e.printStackTrace()*/
                 _uiState.update { currentState ->
                     currentState.copy(isLoading = false)
                 }
@@ -82,16 +78,21 @@ class ProductsViewModel : ViewModel() {
         val fetched = producerRepository.obtenerProveedorPorId(producerId)
         if (fetched != null) {
             _producersById.update { it + (producerId to fetched) }
-            /* _nombresProveedores.update { it + (producerId to fetched.name) }
-            _uiState.update { state ->
-                state.copy(
-                    producersById = state.producersById + (producerId to fetched),
-                    nombresProveedores = state.nombresProveedores + (producerId to fetched.name)
-                )
-            }*/
         }
         return fetched
     }
+
+     fun setSearchQuery(query: String) {
+        currentSearchQuery = query.trim()
+        updateFilteredProducts(
+           newCategories = _uiState.value.selectedCategories,
+           newProducers = _uiState.value.selectedProducers
+        )
+     }
+
+   fun clearSearchQuery() {
+    setSearchQuery("")
+   }
 
     fun onCategoryToggled(category: String) {
         val currentCategories: MutableSet<String> = _uiState.value.selectedCategories.toMutableSet()
@@ -136,7 +137,9 @@ class ProductsViewModel : ViewModel() {
             // Convertimos el ID del proveedor a String para compararlo con el filtro si es necesario
             val matchesProducer = newProducers.isEmpty() ||
                     newProducers.contains(product.producerId.toString())
-            matchesCategory && matchesProducer
+            val matchesSearch = currentSearchQuery.isBlank() ||
+                    product.name.contains(currentSearchQuery, ignoreCase = true)
+            matchesCategory && matchesProducer && matchesSearch
         }
         _uiState.update { currentState ->
             currentState.copy(

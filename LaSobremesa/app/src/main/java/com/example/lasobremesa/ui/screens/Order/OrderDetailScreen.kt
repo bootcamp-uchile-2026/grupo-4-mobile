@@ -1,5 +1,5 @@
 // LaSobremesa
-//  screen de detalle pedido un orden con precio
+//  screen de detalle pedido u orden con precio
 //
 package com.example.lasobremesa.ui.screens.Order
 
@@ -16,6 +16,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.lasobremesa.data.model.Order
 import com.example.lasobremesa.ui.components.OrderDispatchInfoSection
+import com.example.lasobremesa.ui.components.formatOrderDate
 import com.example.lasobremesa.ui.viewmodel.AddressViewModel
 
 @Composable
@@ -26,7 +27,7 @@ fun OrderDetailScreen(
 ) {
     // carga direcion
     LaunchedEffect(Unit) {
-        viewModel.cargarDireccion(pedido.usuarioId)
+        viewModel.cargarDireccion(pedido.userId)
     }
     val direccion = viewModel.direccionState
 
@@ -54,7 +55,7 @@ fun OrderDetailScreen(
                 color = MaterialTheme.colorScheme.primaryContainer
             ) {
                 Text(
-                    text = pedido.estado,
+                    text = pedido.status,
                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onPrimaryContainer
@@ -64,7 +65,7 @@ fun OrderDetailScreen(
 
         // Fecha y Total general (según el JSON de Swagger)
         Text(
-            text = "${pedido.date} - Total: $${pedido.totalPrice + 3000}",
+            text = "${formatOrderDate(pedido.date)} - Total: $${pedido.totalPrice + 3000}",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -79,13 +80,12 @@ fun OrderDetailScreen(
             fontWeight = FontWeight.Bold
         )
 
-        // Iterar sobre los ítems del pedido (basado en tu estructura JSON de Swagger)
-        // pedido.items.forEach { item ->
+        // Iterar sobre los ítems del pedido
         Card(
             modifier = Modifier.fillMaxWidth(),
             colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
-            )
+                containerColor = MaterialTheme.colorScheme.background
+            ), shape = RoundedCornerShape(12.dp)
         ) {
             pedido.items.forEach { item ->
                 Row(
@@ -100,7 +100,7 @@ fun OrderDetailScreen(
                         )
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
-                            text = "${item.cantidad}",
+                            text = "${item.quantity}",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -125,8 +125,8 @@ fun OrderDetailScreen(
             // Información de despacho y direccion
             if (direccion != null){
                OrderDispatchInfoSection(
-                 estado = pedido.estado,
-                 tipoEnvio = pedido.estado,
+                 estado = pedido.status,
+                 tipoEnvio = pedido.status,
                  entregaEstimada = pedido.date,
                  direccion = "${direccion.street} ${direccion.number}, ${direccion.commune}, ${direccion.city}",
                  regionPais = "${direccion.region} - Chile")
@@ -137,7 +137,7 @@ fun OrderDetailScreen(
                     .fillMaxWidth()
                     .padding(vertical = 8.dp),
                 colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceVariant
+                    containerColor = MaterialTheme.colorScheme.background
                 ),
                 shape = RoundedCornerShape(12.dp)
             ){

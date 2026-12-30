@@ -9,6 +9,9 @@ data class Producer(
     val description: String,
     val email: String,
     val phone: String,
+    val origin: String,
+    val commune: String,
+    val region: String,
     val images: List<images_Item>
 )
 data class images_Item(

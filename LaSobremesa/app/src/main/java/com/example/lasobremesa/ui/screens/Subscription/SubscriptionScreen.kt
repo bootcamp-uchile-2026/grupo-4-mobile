@@ -1,7 +1,7 @@
 // La Sobremesa
-// pantalla subscripcion usuario
+// pantalla subscripciones
 //
-package com.example.lasobremesa.ui.screens
+package com.example.lasobremesa.ui.screens.Subscription
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
@@ -17,8 +17,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
@@ -40,7 +38,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.lasobremesa.data.model.Subscription
-import com.example.lasobremesa.ui.viewmodel.SubscriptionViewModel
+import com.example.lasobremesa.ui.viewmodel.Subscriptions.SubscriptionViewModel
 import java.text.NumberFormat
 import java.util.Locale
 
@@ -76,7 +74,7 @@ private val howItWorksSteps = listOf(
 @Composable
 fun SubscriptionScreen(
     viewModel: SubscriptionViewModel,
-    onSubscribeClick: (Subscription) -> Unit,
+    onSubscribeClick: (Subscription, Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -133,7 +131,8 @@ fun SubscriptionScreen(
                             uiState.subscriptions.forEach { subscription ->
                                 SubscriptionOptionCard(
                                     subscription = subscription,
-                                    onSubscribeClick = { onSubscribeClick(subscription) }
+                                    onSubscribeClick = {val maxDeliveries = uiState.maxDeliveriesById[subscription.id]?:1
+                                        onSubscribeClick(subscription, maxDeliveries) }
                                 )
                             }
                         }
@@ -290,6 +289,6 @@ private fun SubscriptionErrorCard(
 }
 
 private fun formatClpPrice(amount: Int): String {
-    val formatter = NumberFormat.getNumberInstance(Locale("es", "CL"))
+    val formatter = NumberFormat.getNumberInstance(Locale.forLanguageTag("es-CL"))
     return formatter.format(amount)
 }

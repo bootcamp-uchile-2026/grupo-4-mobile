@@ -1,17 +1,16 @@
-// LaSobremesa
-// vista de detalle producto
+//laSobremesa
+// vista detalle de productos
 //
-package com.example.lasobremesa.ui.viewmodel
+package com.example.lasobremesa.ui.viewmodel.Products
 
-import android.util.Log
+import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
-import androidx.compose.runtime.State
 import androidx.lifecycle.viewModelScope
 import com.example.lasobremesa.data.model.Cart_Item
-import com.example.lasobremesa.data.model.Product
 import com.example.lasobremesa.data.model.Producer
+import com.example.lasobremesa.data.model.Product
 import com.example.lasobremesa.data.network.RetrofitClient
 import com.example.lasobremesa.data.repository.CartRepository
 import com.example.lasobremesa.data.repository.ProducerRepository
@@ -50,11 +49,6 @@ class ProductDetailViewModel (
 
                 resultado?.producerId?.let { prodId ->
                     _producer.value = producerRepository.obtenerProveedorPorId(prodId)
-
-                    /* product = productRepository.getProductById(idInt)
-                product?.producerId?.let {prodId ->
-                    producer = producerRepository.obtenerProveedorPorId(prodId)
-                }*/
                 }
             }
         }
@@ -70,19 +64,17 @@ class ProductDetailViewModel (
             _quantity.value = newQuantity
         }
     }
-    fun addToCart (product:Product, selectedQuantity: Int) {
+    fun addToCart (product: Product, selectedQuantity: Int) {
         if (selectedQuantity <=0) return
         viewModelScope.launch {
             val cartItem = Cart_Item(
                 itemId = product.id,
                 itemName = product.name,
-                //brand = "Proveedor ID: ${product.proveedorId}",
-                //type = product.tipoConservacion,
-                //deliveryInfo = product.descripcion,
                 unitPrice = product.price.toInt(),
-                quantity = selectedQuantity,
-                subtotal = 0
-               // imageRes = product.imagen
+                cantidad = selectedQuantity,
+                subtotal = product.price.toInt() * selectedQuantity,
+                stockDisponible = product.stock,
+                disponible = product.available
             )
             CartRepository.addToCart(cartItem, viewModelScope)
         }

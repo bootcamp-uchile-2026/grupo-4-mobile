@@ -15,6 +15,8 @@ data class Cart_Item(
     val itemId: Int,
     val itemName : String,
     val unitPrice : Int,
-    val quantity : Int,
-    val subtotal : Int
+    val cantidad : Int,
+    val subtotal : Int,
+    val stockDisponible : Int?,
+    val disponible : Boolean
 )

@@ -12,9 +12,17 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import com.lasobremesa.ui.theme.LaSobremesaThemeColors
+import com.lasobremesa.ui.theme.LaSobremesaThemeColors.Feedback.BadgeBlueBg
+import com.lasobremesa.ui.theme.LaSobremesaThemeColors.Feedback.BadgeBlueIcon
+import com.lasobremesa.ui.theme.LaSobremesaThemeColors.Feedback.BrandGreen
+import com.lasobremesa.ui.theme.LaSobremesaThemeColors.Feedback.CreamBackground
+import com.lasobremesa.ui.theme.LaSobremesaThemeColors.Feedback.InkDark
+import com.lasobremesa.ui.theme.LaSobremesaThemeColors.Feedback.LoginBorderGray
+import com.lasobremesa.ui.theme.LaSobremesaThemeColors.Feedback.SoftBorder
+import com.lasobremesa.ui.theme.LaSobremesaThemeColors.Feedback.Terracotta
 import com.tuproyecto.ui.shape.LaSobremesaShapes
 
-private val DarkColorScheme = darkColorScheme(
+/*private val DarkColorScheme = darkColorScheme(
         // En modo oscuro
         // botones principales
         primary = LaSobremesaThemeColors.Action.Accent,
@@ -65,5 +73,28 @@ fun LaSobremesaTheme(
         shapes = LaSobremesaShapes,
         content = content
     )
-}
+}*/
 
+private val LightColorScheme = lightColorScheme(
+    primary = BrandGreen,
+    onPrimary = androidx.compose.ui.graphics.Color.White,
+    secondary = Terracotta,
+    secondaryContainer = BadgeBlueBg,
+    onSecondaryContainer = BadgeBlueIcon,
+    background = CreamBackground,
+    onBackground = InkDark,
+    surface = CreamBackground,
+    onSurface = InkDark,
+    outline = LoginBorderGray,
+    outlineVariant = SoftBorder
+)
+
+@Composable
+fun LaSobremesaTheme(
+    content: @Composable () -> Unit
+) {
+    MaterialTheme(
+        colorScheme = LightColorScheme,
+        content = content
+    )
+}

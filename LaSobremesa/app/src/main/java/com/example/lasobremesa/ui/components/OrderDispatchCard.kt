@@ -1,3 +1,6 @@
+// LaSobremesa
+// muestra informacion despacho pedido
+//
 package com.example.lasobremesa.ui.components
 
 import androidx.compose.foundation.layout.*
@@ -14,6 +17,7 @@ import androidx.compose.ui.unit.sp
 
 @Composable
 fun OrderDispatchInfoSection(
+   // valores por defecto
     estado: String = "En preparación",
     tipoEnvio: String = "Refrigerado (2-3 días hábiles)",
     entregaEstimada: String = "22 de agosto",
@@ -28,9 +32,7 @@ fun OrderDispatchInfoSection(
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(12.dp),
-            colors = CardDefaults.cardColors(
-                containerColor = Color(0xFFA5B4FC).copy(alpha = 0.15f) // Fondo gris/azulado suave del Figma
-            ),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.background),
             elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
         ) {
             Column(
@@ -44,10 +46,8 @@ fun OrderDispatchInfoSection(
                     style = MaterialTheme.typography.labelSmall.copy(
                         fontWeight = FontWeight.Bold,
                         letterSpacing = 0.5.sp
-                    ),
-                    color = Color.Gray
+                    )
                 )
-
                 // Fila Estado
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -65,7 +65,6 @@ fun OrderDispatchInfoSection(
                         color = MaterialTheme.colorScheme.onSurface
                     )
                 }
-
                 // Fila Tipo de envío
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -112,8 +111,7 @@ fun OrderDispatchInfoSection(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(12.dp),
             colors = CardDefaults.cardColors(
-                containerColor = Color(0xFFA5B4FC).copy(alpha = 0.15f)
-            ),
+                containerColor = MaterialTheme.colorScheme.background),
             elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
         ) {
             Column(

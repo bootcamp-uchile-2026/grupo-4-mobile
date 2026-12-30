@@ -1,3 +1,5 @@
+// la Sobremesa
+//
 package com.example.lasobremesa.data.network.Mapper
 
 import com.example.lasobremesa.data.model.Carrito
@@ -16,27 +18,31 @@ data class CartItemResponseDto(
     val itemId: Int? = null,
     val itemName: String? = null,
     val unitPrice: Int? = null,
-    val quantity: Int? = null,
-    val subtotal: Int? = null
+    val cantidad: Int? = null, //ex quantity de API
+    val subtotal: Int? = null,
+    val stockDisponible: Int? = null,
+    val disponible: Boolean
 )
 
 data class AddCartItemRequest(
     val itemId: Int,
-    val quantity: Int
+    val cantidad: Int
 )
 
 /**
  * Transforma el DTO de cada ítem al modelo Cart_Item.
  */
 fun CartItemResponseDto.toDomain(): Cart_Item {
-    val safeQuantity = this.quantity ?: 1
+    val safeQuantity = this.cantidad ?: 1
     val safeUnitPrice = this.unitPrice ?: 0
     return Cart_Item(
         itemId = this.itemId ?: 0,
         itemName = this.itemName ?: "Producto",
         unitPrice = safeUnitPrice,
-        quantity = safeQuantity,
-        subtotal = this.subtotal ?: (safeUnitPrice * safeQuantity)
+        cantidad = safeQuantity,
+        subtotal = this.subtotal ?: (safeUnitPrice * safeQuantity),
+        stockDisponible = this.stockDisponible,
+        disponible = this.disponible
     )
 }
 
@@ -51,7 +57,7 @@ fun CartResponseDto.toDomain(): Carrito {
         id = this.cartId ?: 0,
         userId = this.userId ?: 0,
         items = domainItems,
-        totalItems = this.totalItems ?: domainItems.sumOf { item -> item.quantity },
+        totalItems = this.totalItems ?: domainItems.sumOf { item -> item.cantidad },
         totalprice = this.totalPrice ?: domainItems.sumOf { item -> item.subtotal }
     )
 }

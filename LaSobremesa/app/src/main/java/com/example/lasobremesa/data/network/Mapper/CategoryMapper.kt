@@ -1,13 +1,18 @@
+// la Sobremesa
+//
 package com.example.lasobremesa.data.network.Mapper
 
 import com.example.lasobremesa.data.model.Category
+import kotlin.String
 
 // =====================================================================
 // 1. DTOs de Red (Reflejan exactamente el JSON de la API / Swagger en español)
 // =====================================================================
 data class CategoryApiResponse(
     val id: Int,
-    val nombre: String
+    val nombre: String,
+    val descripcion: String? = null,
+    val imagen: String? = null
 )
 data class CategoryRequestDto(
     val nombre: String
@@ -25,7 +30,9 @@ data class CategoryRequestDto(
 fun CategoryApiResponse.toDomain(): Category {
     return Category(
         id = this.id,
-        name = this.nombre
+        name = this.nombre,
+        description = this.descripcion.orEmpty(),
+        image = this.imagen.orEmpty()
     )
 }
 

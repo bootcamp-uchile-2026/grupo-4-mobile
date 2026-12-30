@@ -40,8 +40,7 @@ class AccountViewModel : ViewModel() {
     val uiState: StateFlow<AccountUiState> = _uiState.asStateFlow()
 
     // Instancias tu repositorio
-    //private val orderRepository = OrderRepository(RetrofitClient.apiService)
-    private val orderRepository = OrderRepository()
+    private val orderRepository = OrderRepository(RetrofitClient.apiService)
     private val subscriptionRepository = SuscripcionRepository(RetrofitClient.apiService)
     private val userRepository = UserRepository(RetrofitClient.apiService)
 
@@ -49,76 +48,77 @@ class AccountViewModel : ViewModel() {
         observarSesionUsuario()
         obtenerPedidosRecientes()
         obtenerSuscripcion()
-     //   obtenerUsuario()
+        //   obtenerUsuario()
     }
 
     private fun observarSesionUsuario() {
         viewModelScope.launch {
             //flow real que exponga usersessionmanager
             userSessionManager.sessionState.collect { session ->
-                android.util.Log.d ("Accountvm", "sesion userId=${session.userId} session=$session")
+                android.util.Log.d("Accountvm", "sesion userId=${session.userId} session=$session")
                 val currentId = session.userId
-                _uiState.update { it.copy(userId = currentId)}
-                if (currentId != null){
+                _uiState.update { it.copy(userId = currentId) }
+                if (currentId != null) {
                     obtenerUsuario(currentId)
                 }
             }
         }
     }
+    fun onTabSelected(index: Int){
+        selectedTabIndex = index
+    }
 
     fun obtenerPedidosRecientes() {
         viewModelScope.launch {
-            try {
-                // Llama a la función del repositorio que creamos antes
-                val listaDePedidos = orderRepository.obtenerPedidos()
+            orderRepository.obtenerMiHistorialDePedidos().onSuccess { listaPedidos ->
+                _uiState.value = _uiState.value.copy(pedidos = listaPedidos)
+            }
+        }
+    }
 
-                // Actualiza el estado con la lista obtenida
-                _uiState.value = _uiState.value.copy(pedidos = listaDePedidos)
-            } catch (e: Exception) {
-                // Manejo de error si falla la red
-            }
-        }
-    }
-    fun obtenerSuscripcion(){
+    fun obtenerSuscripcion() {
         viewModelScope.launch {
-             val result = subscriptionRepository.getSubscriptions()
-             result.onSuccess { suscriptions ->
-                 _uiState.update { currentState ->
-                     currentState.copy(subscription = suscriptions.firstOrNull())
-                   }
+            val result = subscriptionRepository.getSubscriptions()
+            result.onSuccess { suscriptions ->
+                _uiState.update { currentState ->
+                    currentState.copy(subscription = suscriptions.firstOrNull())
+                }
             }
         }
     }
+
     fun obtenerUsuario(userId: Int? = userSessionManager.currentUserId) {
         viewModelScope.launch {
-            android.util.Log.e("Accountvm", "antes de val de obtenerusuario usuario param=${userId} session=${userSessionManager.currentUserId}")
-            val id = userId ?: userSessionManager.currentUserId ?: return@launch
             try {
                 // Llama a tu función del repositorio que trae la información del usuario
-                val user = userRepository.obtenerUsuarioPorId(id)
+                val user = userRepository.obtenerMiPerfil()
                 _uiState.update { current ->
                     current.copy(
-                        userId = id,
+                        userId = user.id,
                         userName = user.name.orEmpty()
                     )
                 }
             } catch (e: Exception) {
-                // Manejo de error si falla
-                android.util.Log.e("Accountvm", "error id=$id",e)
-                _uiState.update { current ->
-                    current.copy(userId = id)
+                val fallbackId = userId ?: userSessionManager.currentUserId
+                if (fallbackId != null) {
+                    _uiState.update { current ->
+                        current.copy(userId = fallbackId)
+                    }
                 }
             }
         }
     }
 
-    fun togglePauseSubscription(){}
-    fun cancelSubscription(){}
+            fun togglePauseSubscription() {}
+            fun cancelSubscription() {}
 
-    fun updateSelectedIndex(index: Int) {
-        selectedTabIndex = index
+            fun updateSelectedIndex(index: Int) {
+                selectedTabIndex = index
+            }
+
+            fun selectOrder(order: Order?) {
+                _uiState.value = _uiState.value.copy(selectedOrder = order)
+            }
     }
-    fun selectOrder(order: Order?) {
-        _uiState.value = _uiState.value.copy(selectedOrder = order)
-    }
-}
+
+

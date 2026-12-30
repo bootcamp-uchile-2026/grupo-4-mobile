@@ -6,15 +6,15 @@ package com.example.lasobremesa.ui.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.lasobremesa.data.model.User
-import com.example.lasobremesa.data.model.Datos_despacho
+import com.example.lasobremesa.data.model.Address
 import com.example.lasobremesa.data.network.RetrofitClient
 import com.example.lasobremesa.data.repository.UserRepository
 import com.example.lasobremesa.data.repository.AddressRepository
-import com.example.lasobremesa.data.session.SessionProvider
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import com.example.lasobremesa.data.session.SessionProvider
 
 class UserViewModel(
     private val userRepository: UserRepository = UserRepository(RetrofitClient.apiService),
@@ -24,42 +24,41 @@ class UserViewModel(
     // --- ESTADO DEL USUARIO ---
     private val _userState = MutableStateFlow<User?>(null)
     val userState: StateFlow<User?> = _userState.asStateFlow()
-
     // --- ESTADO DE LAS DIRECCIONES ---
-    private val _addressState = MutableStateFlow<List<Datos_despacho>>(emptyList())
-    val addressState: StateFlow<List<Datos_despacho>> = _addressState.asStateFlow()
-
-    private val sessionManager = SessionProvider.userSessionManager
+    private val _addressState = MutableStateFlow<List<Address>>(emptyList())
+    val addressState: StateFlow<List<Address>> = _addressState.asStateFlow()
 
     init {
-        val activeUserId = sessionManager.currentUserId
-        if (activeUserId != null) {
-            loadUserData(activeUserId)
-            loadUserAddresses(activeUserId)
+        loadUserData()
+        loadUserAddresses()
+    }
+    fun loadSessionData() {
+        loadUserData()
+        loadUserAddresses()
+    }
+    fun logout() {
+        viewModelScope.launch {
+            SessionProvider.userSessionManager.clear()
+            _userState.value = null
+            _addressState.value = emptyList()
         }
     }
-
-    fun loadUserData(userId: Int? = sessionManager.currentUserId) {
-        val activeUserid = userId ?: return
+    fun loadUserData() {
         viewModelScope.launch {
             try {
-                _userState.value = userRepository.obtenerUsuarioPorId(activeUserid)
+                _userState.value = userRepository.obtenerMiPerfil()
             } catch (e: Exception) {
                 _userState.value = null
             }
         }
     }
-
-    fun loadUserAddresses(userId: Int? = sessionManager.currentUserId) {
-        val activeUserid = userId ?: return
+    fun loadUserAddresses() {
         viewModelScope.launch {
             try {
-                // Usamos 'addressRepository' en minúscula (la instancia del constructor)
-                val direccion = addressRepository.obtenerDireccion(activeUserid)
-                // Usamos 'listOf' con 'l' minúscula
-                _addressState.value = listOf(direccion)
+                val direcciones = addressRepository.obtenerMisDirecciones()
+                _addressState.value = direcciones
             } catch (e: Exception) {
-                // Manejo de errores
+                _addressState.value = emptyList()
             }
         }
     }

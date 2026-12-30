@@ -4,14 +4,13 @@
 package com.example.lasobremesa.ui.components
 
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
@@ -24,7 +23,7 @@ import com.example.lasobremesa.ui.viewmodel.Product
 fun CategoryCard(product: Product, onClick: () -> Unit) {
     Surface(
         onClick = onClick,
-        modifier = Modifier.width(95.dp),
+        modifier = Modifier.width(108.dp),
         color = MaterialTheme.colorScheme.surface,
         shadowElevation = 1.dp
     ) {
@@ -34,15 +33,15 @@ fun CategoryCard(product: Product, onClick: () -> Unit) {
         ) {
             Box(
                 modifier = Modifier
-                    .size(75.dp)
-                    .background(Color(0xFFF0EFEA), RoundedCornerShape(8.dp)),
+                    .size(84.dp)
+                    .clip(RoundedCornerShape(8.dp)),
                 contentAlignment = Alignment.Center
             ) {
                 Image(
                     painter = painterResource(id = product.imageRes),
                     contentDescription = product.name,
-                    modifier = Modifier.size(50.dp),
-                    contentScale = ContentScale.Fit
+                    modifier = Modifier.fillMaxSize(),
+                    contentScale = ContentScale.Crop
                 )
             }
             Spacer(modifier = Modifier.height(8.dp))

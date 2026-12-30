@@ -1,5 +1,5 @@
 // LaSobremesa
-// pantalla de reseñas
+// pantalla de reseñas: en proceso de usar
 //
 package com.example.lasobremesa.ui.screens
 

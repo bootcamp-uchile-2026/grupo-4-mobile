@@ -4,6 +4,7 @@
 package com.example.lasobremesa.ui.screens.Product
 
 import android.content.Intent
+import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -25,6 +26,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.AcUnit
+import androidx.compose.material.icons.filled.Cancel
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
@@ -33,6 +36,8 @@ import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.StarBorder
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -49,8 +54,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -61,7 +66,7 @@ import coil.compose.AsyncImage
 import com.example.lasobremesa.data.network.RetrofitClient
 import com.example.lasobremesa.data.repository.ReviewRepository
 import com.example.lasobremesa.ui.screens.ReviewScreen
-import com.example.lasobremesa.ui.viewmodel.ProductDetailViewModel
+import com.example.lasobremesa.ui.viewmodel.Products.ProductDetailViewModel
 import com.example.lasobremesa.ui.viewmodel.ReviewViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -76,6 +81,7 @@ fun ProductDetailScreen(
     val producerState by viewModel.producer.collectAsState()
     val producer = producerState
     val currentQuantity by viewModel.quantity
+    val sinStock = (product?.stock ?:0) <=0
 
     var isFavorite by remember { mutableStateOf(false) }
     // lista de imagenes de producto
@@ -116,10 +122,7 @@ fun ProductDetailScreen(
                     .padding(padding),
                 contentAlignment = Alignment.Center
             ) {
-                Text(
-                    text = "Producto no encontrado",
-                    style = MaterialTheme.typography.labelSmall
-                )
+                CircularProgressIndicator()
             }
         } else {
             val currentProduct = product!!
@@ -236,6 +239,8 @@ fun ProductDetailScreen(
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.Bold
                 )
+                val maxStock = currentProduct.stock
+                val sinStock = maxStock <=0
 
                 // 4. Estrellas de reseña + reseñas
                 Row(
@@ -243,7 +248,7 @@ fun ProductDetailScreen(
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     // reseñas
-                    val starsCount = currentProduct.valoracion
+                    val starsCount = currentProduct.valoration
                     Row {
                         repeat(5) { index ->
                             Icon(
@@ -264,6 +269,25 @@ fun ProductDetailScreen(
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
+                // 4.5 indicador de stock
+                Spacer(modifier = Modifier.height(8.dp))
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Icon(
+                        imageVector = if (!sinStock) Icons.Default.CheckCircle else Icons.Default.Cancel,
+                        contentDescription = if (!sinStock) "En stock" else "Sin stock",
+                        tint = if (!sinStock) Color(0xFF1B5E20) else MaterialTheme.colorScheme.error,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Text(
+                        text = if (!sinStock) "Stock disponible: $maxStock unidades" else "Sin stock",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = if (!sinStock) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.error
+                    )
+                }
+                Spacer(modifier = Modifier.height(8.dp))
 
                 // 5. Precio + tipo de conservación del producto
                 Row(
@@ -316,10 +340,10 @@ fun ProductDetailScreen(
                     ) {
                         IconButton(
                             onClick = {
-                                if (currentQuantity > 1) {
+                                if (!sinStock && currentQuantity > 1) {
                                     viewModel.updateQuantity(currentQuantity - 1)
                                 }
-                            }
+                            }, enabled = !sinStock && currentQuantity > 1
                         ) {
                             Text("-")
                         }
@@ -327,16 +351,28 @@ fun ProductDetailScreen(
                             text = currentQuantity.toString(),
                             modifier = Modifier.padding(horizontal = 8.dp)
                         )
-                        IconButton(onClick = { viewModel.updateQuantity(currentQuantity + 1) }) {
+                        IconButton(onClick = {
+                            if (!sinStock && currentQuantity < maxStock) {
+                                viewModel.updateQuantity(currentQuantity + 1)
+                            }
+                        }, enabled = !sinStock && currentQuantity < maxStock){
                             Text("+")
                         }
                     }
 
                     Button(
                         onClick = {
-                            viewModel.addToCart(currentProduct, currentQuantity)
-                            navController.navigate("cart")
+                            if (sinStock){
+                                Toast.makeText(context, "No hay stock", Toast.LENGTH_SHORT).show()
+                            } else {
+                                viewModel.addToCart(currentProduct, currentQuantity)
+                                navController.navigate("cart")
+                            }
                         },
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = if (sinStock) Color.Gray else MaterialTheme.colorScheme.primary,
+                            contentColor = Color.White
+                        ),
                         modifier = Modifier.weight(1f)
                     ) {
                         Text(
@@ -430,7 +466,7 @@ fun ProductDetailScreen(
                     )
                 }
                 Text(
-                        text = "Valoración promedio: ${currentProduct.valoracion} / 5.0 estrellas.",
+                        text = "Valoración promedio: ${currentProduct.valoration} / 5.0 estrellas.",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

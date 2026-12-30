@@ -28,7 +28,7 @@ fun AllOrdersScreen(
             modifier = Modifier.fillMaxSize(),
             contentAlignment = Alignment.Center
         )
-        { Text(text = "No tienes pedidos registrados", color = Color.Gray) }
+        { Text(text = "No tienes pedidos registrados o falta iniciar sesion.", color = Color.Gray) }
     } else {
         Column(
             modifier = Modifier

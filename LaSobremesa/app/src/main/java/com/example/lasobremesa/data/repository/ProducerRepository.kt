@@ -1,5 +1,6 @@
 package com.example.lasobremesa.data.repository
 
+import android.util.Log
 import com.example.lasobremesa.data.model.Producer
 import com.example.lasobremesa.data.network.LaSobremesaApiService
 import com.example.lasobremesa.data.network.Mapper.toDomain
@@ -10,8 +11,10 @@ class ProducerRepository (
         suspend fun obtenerProveedores(): List<Producer> {
             return try {
                 val apiResponseList = apiService.obtenerProveedores()
+                Log.d("ProducerRepo", "Recibidos de API: ${apiResponseList.size}")
                 apiResponseList.map { it.toDomain() }
             } catch (e: Exception) {
+                Log.e("ProducerRepo", "Error en obtenerProveedores", e)
                 emptyList()
             }
         }

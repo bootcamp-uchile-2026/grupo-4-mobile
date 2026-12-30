@@ -167,5 +167,18 @@ object LaSobremesaThemeColors {
             val FocusRing = Color(0xFFCF3F0B)
             val FocusOffset = Color(0xFFFDFCF5)
         }
+        val CreamBackground = Color(0xFFF6F1E7)
+        val BrandGreen = Color(0xFF0E5A36)
+        val LoginGreen = Color(0xFF0B5338)
+        val Terracotta = Color(0xFFB85A3A)
+
+        val InkDark = Color(0xFF1E1E1E)
+        val LoginTextDark = Color(0xFF1F1D1B)
+
+        val SoftBorder = Color(0xFFD6CFC2)
+        val LoginBorderGray = Color(0xFFD5D2CB)
+
+        val BadgeBlueBg = Color(0xFFC5D5E8)
+        val BadgeBlueIcon = Color(0xFF2B4C7E)
     }
 }

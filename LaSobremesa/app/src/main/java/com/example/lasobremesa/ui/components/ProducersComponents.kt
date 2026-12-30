@@ -3,6 +3,7 @@
 //
 package com.example.lasobremesa.ui.components
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
@@ -12,6 +13,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -33,8 +35,9 @@ fun ProducerCard(
         modifier = modifier.clickable(onClick = onClick),
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant
-        )
+            containerColor = MaterialTheme.colorScheme.background
+        ),
+        border = BorderStroke(1.dp, Color.Black)
     ) {
         Column(
             modifier = Modifier.fillMaxWidth()
@@ -57,9 +60,9 @@ fun ProducerCard(
                 Column(modifier = Modifier.padding(12.dp)) {
                     Text(
                         text = producer.name,
-                        style = MaterialTheme.typography.titleSmall,
+                        style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.SemiBold,
-                        maxLines = 1,
+                        maxLines = 2,
                         overflow = TextOverflow.Ellipsis
                     )
                 }
@@ -112,7 +115,19 @@ fun ProducerCard(
                     Text(
                         text = producer.description,
                         style = MaterialTheme.typography.bodyMedium
-                        // Quitamos maxLines = 3 para que en "Historia" se lea completa
+                    )
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Text(
+                        text = "Origen: ${producer.origin}",
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                    Text(
+                        text = "Comuna: ${producer.commune}",
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                    Text(
+                        text = "Región: ${producer.region}",
+                        style = MaterialTheme.typography.bodySmall
                     )
                 }
             }

@@ -4,33 +4,51 @@
 package com.example.lasobremesa.data.model
 
 data class Order_Item(
-    val productoId: Int,
+    val id: Int = 0,
+    val productId: Int,
     val productName: String,
     val priceUnit: Int,
-    val cantidad: Int,
+    val quantity: Int,
     val subtotal: Int
-   // val image: Int // agregado
 )
 data class Order(
     val id: Int,
-    val usuarioId: Int,
-    val items: List<Order_Item>,
+    val userId: Int = 0,
+    val items: List<Order_Item> = emptyList(),
     val totalItems: Int,
     val totalPrice: Int,
-    val estado: String,
+    val status: String,
     val date: String
 )
 
-data class Detail_Order(
+data class OrderDetail(
     val id: Int,
-    val pedidoId: Int,
+    val orderId: Int,
     val itemId: Int,
-    val cantidad: Int
+    val quantity: Int
 )
 
-data class Status_Order(
+data class OrderStatus(
     val id: Int,
-    val pedidoId: Int,
-    val estadoNuevo: String
+    val orderId: Int,
+    val newStatus: String
+)
+data class OrderHistoryResponseDto(
+    val data: List<OrderSummaryDto>
+)
+data class OrderSummaryDto(
+    val id: Int,
+    val estado: String,
+    val fechaCreacion: String,
+    val totalItems: Int,
+    val totalPrice: Int
+)
+data class OrderItemDto(
+    val id: Int,
+    val productoId: Int,
+    val productoNombre: String,
+    val precioUnitario: Int,
+    val cantidad: Int,
+    val subtotal: Int
 )
 

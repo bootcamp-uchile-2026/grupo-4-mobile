@@ -1,6 +1,9 @@
+// la Sobremesa
+//
 package com.example.lasobremesa.data.network.Mapper
 
-import com.example.lasobremesa.data.model.Datos_despacho
+import com.example.lasobremesa.data.model.Address
+import kotlin.String
 
 // =========================================================================
 // 1. DTOs de Red (Reflejan exactamente el JSON de la API / Swagger en español)
@@ -8,21 +11,31 @@ import com.example.lasobremesa.data.model.Datos_despacho
 
 data class AddressApiResponse(
     val id: Int,
-    val usuarioId: Int?, // Campo que agregarás en el backend
     val calle: String,
     val numero: String,
     val comuna: String,
     val ciudad: String,
-    val region: String
+    val region: String,
+    val esPredeterminado: Boolean,
+    val depto: String? = null,
+    val alias: String,
+    val nombreReceptor: String,
+    val telefono: String,
+    val instrucciones: String? = null
 )
 
 data class AddressRequestDto(
-    val usuarioId: Int,
     val calle: String,
     val numero: String,
     val comuna: String,
     val ciudad: String,
-    val region: String
+    val region: String,
+    val esPredeterminado: Boolean,
+    val depto: String? = null,
+    val alias: String,
+    val nombreReceptor: String,
+    val telefono: String,
+    val instrucciones: String? = null
 )
 
 // =========================================================================
@@ -33,29 +46,34 @@ data class AddressRequestDto(
  * Traduce el DTO de respuesta de la API (español)
  * al modelo de dominio de tu aplicación (inglés).
  */
-fun AddressApiResponse.toDomain(): Datos_despacho {
-    return Datos_despacho(
+fun AddressApiResponse.toDomain(): Address {
+    return Address(
         id = this.id,
-        usuarioId = this.usuarioId ?: 0,
         street = this.calle,
         number = this.numero,
         commune = this.comuna,
         city = this.ciudad,
-        region = this.region
-    )
+        region = this.region,
+        esPredeterminado = this.esPredeterminado,
+        apartment = this.depto,
+        alias = this.alias,
+        recipientName = this.nombreReceptor,
+        phone = this.telefono,
+        instructions = this.instrucciones)
 }
 
-/**
- * Traduce tu modelo de dominio (inglés) hacia un DTO (español)
- * para enviar peticiones POST/PUT a la API.
- */
-fun Datos_despacho.toRequestDto(): AddressRequestDto {
+fun Address.toRequestDto(): AddressRequestDto {
     return AddressRequestDto(
-        usuarioId = this.usuarioId,
         calle = this.street,
         numero = this.number,
         comuna = this.commune,
         ciudad = this.city,
-        region = this.region
+        region = this.region,
+        esPredeterminado = this.esPredeterminado,
+        depto = this.apartment,
+        alias = this.alias.orEmpty(),
+        nombreReceptor = this.recipientName.orEmpty(),
+        telefono = this.phone.orEmpty(),
+        instrucciones = this.instructions
     )
 }

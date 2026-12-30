@@ -6,10 +6,13 @@ import com.example.lasobremesa.data.model.ProfileUser
 import com.example.lasobremesa.data.network.Mapper.UpdateUserRequestDto
 import com.example.lasobremesa.data.model.User
 import com.example.lasobremesa.data.network.LaSobremesaApiService
+import com.example.lasobremesa.data.network.Mapper.CreateUserRequestDto
 import com.example.lasobremesa.data.network.Mapper.toDomain
 import com.example.lasobremesa.data.network.Mapper.toRegisterUserRequestDto
 import com.example.lasobremesa.data.session.SessionProvider
 import com.example.lasobremesa.data.session.UserSessionManager
+import kotlin.Int
+import kotlin.String
 
 class UserRepository(
     private val apiService: LaSobremesaApiService,
@@ -35,15 +38,6 @@ class UserRepository(
     // Obtiene perfil usuario
     suspend fun obtenerMiPerfil(): User {
         val response = apiService.obtenerMiPerfil()
-        return response.toDomain()
-    }
-
-    suspend fun actualizarUsuario(
-        id: Int? = sessionManager.currentUserId,
-        request: UpdateUserRequestDto
-    ): User {
-        val targetId = requireNotNull(id) { "no hay usuario" }
-        val response = apiService.actualizarUsuario(id = targetId, request = request)
         return response.toDomain()
     }
 
@@ -108,7 +102,31 @@ class UserRepository(
         }
     }
 
-    fun logout() {
-        sessionManager.clear()
+    suspend fun actualizarMiPerfil(request: UpdateUserRequestDto): User {
+        val response = apiService.actualizarMiPerfil(request = request)
+        return response.toDomain()
+    }
+    suspend fun crearMiPerfil(
+        nombre: String,
+        apellido: String,
+        email: String,
+        telefono: String,
+        rut: String,
+        fechaNacimiento: String,
+        password: String,
+        confirmarPassword: String = password
+    ): User {
+        val request = CreateUserRequestDto(
+            nombre = nombre.trim(),
+            apellido = apellido.trim(),
+            email = email.trim(),
+            telefono = telefono.trim(),
+            rut = rut.trim(),
+            fechaNacimiento = fechaNacimiento.trim(),
+            password = password,
+            confirmarPassword = confirmarPassword
+        )
+        val response = apiService.crearMiPerfil(request = request)
+        return response.toDomain()
     }
 }

@@ -1,8 +1,10 @@
+// la Sobremesa
+//
 package com.example.lasobremesa.data.network.Mapper
 
 import com.example.lasobremesa.data.model.Product
 import com.example.lasobremesa.data.model.ProductImage
-import com.google.gson.annotations.SerializedName
+import com.example.lasobremesa.data.model.SensoryProfile
 
 // 1. DTO específico de la API para los productos
 data class ProductApiResponse(
@@ -17,18 +19,41 @@ data class ProductApiResponse(
     val fechaVencimiento: String,
     val descuento: Int,
     val precioDescuento: Double,
-    val imagenes: List<ProductImageApiResponse>,
+    val stock: Int,
+    val disponible: Boolean,
+    val imagenes: List<ProductImageApiResponse> = emptyList(),
     val tipoConservacion: String,
     val valoracion: Double,
-    val favorito: Boolean
+    val cantidadResenas: Int,
+    val destacado: Boolean,
+    // Campos agregados en Swagger (español)
+    val lote: String? = null,
+    val fechaElaboracion: String? = null,
+    val nota: String? = null,
+    val formato: String? = null,
+    val perfilSensorial: List<SensoryProfileApiResponse> = emptyList(),
+    val acompanamientos: List<String> = emptyList(),
+    val unidadesVendidas: Int = 0
 )
+
+data class SensoryProfileApiResponse(
+    val nombre: String = "",
+    val nivel: Int = 0,
+    val texto: String = ""
+)
+
 data class ProductImageApiResponse(
     val id: Int,
     val ruta: String,
     val esPrincipal: Boolean
 )
 
-// 2. convierte de API a model
+data class PaginatedProductsApiResponse(
+    val productos: List<ProductApiResponse> = emptyList(),
+    val total: Int = 0
+)
+
+// 2. Convierte de API (español) a modelo de dominio (inglés / mezcla actual)
 fun ProductApiResponse.toDomain(): Product {
     return Product(
         id = this.id,
@@ -42,7 +67,9 @@ fun ProductApiResponse.toDomain(): Product {
         fechaVencimiento = this.fechaVencimiento,
         descuento = this.descuento,
         precioDescuento = this.precioDescuento,
-        images = this.imagenes.map{imgDto ->
+        stock = this.stock,
+        available = this.disponible,
+        images = this.imagenes.map { imgDto ->
             ProductImage(
                 id = imgDto.id,
                 ruta = imgDto.ruta,
@@ -50,11 +77,26 @@ fun ProductApiResponse.toDomain(): Product {
             )
         },
         tipoConservacion = this.tipoConservacion,
-        valoracion = this.valoracion,
-        favorito = this.favorito
+        valoration = this.valoracion,
+        reviewNumbers = this.cantidadResenas,
+        feature = this.destacado,
+        batch = this.lote,
+        productionDate = this.fechaElaboracion,
+        note = this.nota,
+        format = this.formato,
+        sensoryProfile = this.perfilSensorial.map { profileDto ->
+            SensoryProfile(
+                name = profileDto.nombre,
+                level = profileDto.nivel,
+                text = profileDto.texto
+            )
+        },
+        pairings = this.acompanamientos,
+        unitsSold = this.unidadesVendidas
     )
 }
-// convierte de model a API
+
+// 3. Convierte de modelo de dominio a API (español)
 fun Product.toApiResponse(): ProductApiResponse {
     return ProductApiResponse(
         id = this.id,
@@ -68,7 +110,9 @@ fun Product.toApiResponse(): ProductApiResponse {
         fechaVencimiento = this.fechaVencimiento,
         descuento = this.descuento,
         precioDescuento = this.precioDescuento,
-        imagenes = this.images.map{ imgDomain ->
+        stock = this.stock,
+        disponible = this.available,
+        imagenes = this.images.map { imgDomain ->
             ProductImageApiResponse(
                 id = imgDomain.id,
                 ruta = imgDomain.ruta,
@@ -76,7 +120,21 @@ fun Product.toApiResponse(): ProductApiResponse {
             )
         },
         tipoConservacion = this.tipoConservacion,
-        valoracion = this.valoracion,
-        favorito = this.favorito
+        valoracion = this.valoration,
+        cantidadResenas = this.reviewNumbers,
+        destacado = this.feature,
+        lote = this.batch,
+        fechaElaboracion = this.productionDate,
+        nota = this.note,
+        formato = this.format,
+        perfilSensorial = this.sensoryProfile.map { profileDomain ->
+            SensoryProfileApiResponse(
+                nombre = profileDomain.name,
+                nivel = profileDomain.level,
+                texto = profileDomain.text
+            )
+        },
+        acompanamientos = this.pairings,
+        unidadesVendidas = this.unitsSold
     )
 }

@@ -3,13 +3,13 @@
 //
 package com.example.lasobremesa.ui.screens
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.LocalShipping
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -23,39 +23,42 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.lasobremesa.ui.components.CategoryCard
-import com.example.lasobremesa.ui.components.FooterInfoItem
 import com.example.lasobremesa.ui.viewmodel.HomeViewModel
 import com.example.lasobremesa.R
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.filled.Eco
-import androidx.compose.material.icons.filled.Storefront
-import androidx.compose.material.icons.filled.Verified
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.outlined.Eco
 import androidx.compose.material.icons.outlined.LocalShipping
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Storefront
-import androidx.compose.ui.graphics.Brush
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.sp
 import com.example.lasobremesa.ui.components.BenefitRowItem
 import com.example.lasobremesa.ui.components.ProducerCard
 import com.example.lasobremesa.ui.components.ProductCard
-import com.example.lasobremesa.ui.viewmodel.HomeUiState
+import com.lasobremesa.ui.theme.Green300
+import com.lasobremesa.ui.theme.Green400
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
-    //uiState: HomeUiState,
     viewModel: HomeViewModel = viewModel(),
-    onNavigateTo: (String) -> Unit = {}
+    onNavigateTo: (String) -> Unit = {},
+    onSearch: (String) -> Unit = {}
 ) {
     val state by viewModel.uiState.collectAsState()
     val scrollState = rememberScrollState()
+    var searchQuery by remember { mutableStateOf("") }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background
@@ -66,49 +69,79 @@ fun HomeScreen(
                 .padding(bottom = innerPadding.calculateBottomPadding())
                 .verticalScroll(scrollState)
                 .padding(horizontal = 16.dp, vertical = 12.dp)
-            //horizontalAlignment = Alignment.CenterHorizontally
         ) {
+            //0. barra de busqueda
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 12.dp)
+                    .clickable { onSearch("") }
+            ) {
+                OutlinedTextField(
+                    value = "",
+                    onValueChange = {},
+                    readOnly = true,
+                    enabled = false,
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true,
+                    shape = RoundedCornerShape(8.dp),
+                    leadingIcon = {
+                        Icon(
+                            imageVector = Icons.Default.Search,
+                            contentDescription = "Buscar"
+                        )
+                    },
+                    placeholder = {
+                        Text(
+                            text = "Buscar productos, categorías...",
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    },
+                    colors = OutlinedTextFieldDefaults.colors(
+                        disabledBorderColor = MaterialTheme.colorScheme.outline,
+                        disabledTextColor = MaterialTheme.colorScheme.onSurface,
+                        disabledPlaceholderColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                        disabledLeadingIconColor = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                )
+            }
+
 
             //1. grilla 2x2 de beneficios
             // Contenedor principal que une el Banner y la barra de beneficios
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp)
                     .clip(RoundedCornerShape(8.dp))
             ) {
                 // 1. CUADRO DE SUSCRIPCIÓN (Banner superior)
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(
-                            // Degradado suave celeste/grisáceo como en tu diseño
-                            brush = Brush.verticalGradient(
-                                colors = listOf(
-                                    Color(0xFF83B1C9),
-                                    Color(0xFFC2DBE7)
-                                )
-                            )
-                        )
-                        .padding(20.dp)
+                       // .padding(horizontal = 16.dp)
+                        .background(color = Green300,
+                                    shape = RoundedCornerShape(8.dp))
+                        .padding(horizontal = 20.dp, vertical = 20.dp)
                 ) {
                     Column(
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
+                        modifier = Modifier.fillMaxWidth()) {
                         Text(
                             text = "Suscripción",
                             fontSize = 13.sp,
-                            color = Color(0xFF2B2B2B),
+                            //color = Color(0xFF2B2B2B),
                             fontWeight = FontWeight.Medium
                         )
 
                         Spacer(modifier = Modifier.height(8.dp))
 
                         Text(
-                            text = "Lo bueno se reeepite", // Nota: puedes cambiarlo a "repite" si fue error de tipeo en el diseño
-                            fontSize = 24.sp,
+                            text = "Lo bueno se reeepite",
+                            fontSize = 20.sp,
                             fontWeight = FontWeight.Bold,
-                            color = Color(0xFF1E1E1E),
+                            maxLines = 1,
+                            color = MaterialTheme.colorScheme.onSurface,
                             lineHeight = 28.sp
                         )
 
@@ -116,8 +149,9 @@ fun HomeScreen(
 
                         Text(
                             text = "Sabores artesanales para disfrutar cada mes.",
-                            fontSize = 14.sp,
-                            color = Color(0xFF333333)
+                            fontSize = 12.5.sp,
+                            maxLines = 1,
+                            color = MaterialTheme.colorScheme.onSurface
                         )
 
                         Spacer(modifier = Modifier.height(20.dp))
@@ -126,7 +160,7 @@ fun HomeScreen(
                         Button(
                             onClick = { /* TODO: Navegar a pantalla de suscripción */ },
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = Color(0xFF14532D) // Verde oscuro
+                                containerColor = Green400 // Verde clarito
                             ),
                             shape = RoundedCornerShape(10.dp),
                             contentPadding = PaddingValues(horizontal = 24.dp, vertical = 10.dp),
@@ -177,10 +211,13 @@ fun HomeScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .background(Color(0xFFF3F4F6)) // Fondo gris muy claro debajo del banner
-                        .padding(horizontal = 16.dp, vertical = 12.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
-                    Row(modifier = Modifier.fillMaxWidth()) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
                         BenefitRowItem(
                             icon = Icons.Outlined.Eco,
                             text = "Ingredientes reales",
@@ -192,7 +229,9 @@ fun HomeScreen(
                             modifier = Modifier.weight(1f)
                         )
                     }
-                    Row(modifier = Modifier.fillMaxWidth()) {
+                    Row(modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
                         BenefitRowItem(
                             icon = Icons.Outlined.LocalShipping,
                             text = "Envío cuidadoso",
@@ -327,7 +366,10 @@ fun HomeScreen(
 
             // Sección Caja Gourmet Mensual
             Card(
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(12.dp),
+                colors = CardDefaults.cardColors(containerColor = Green300),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth().padding(16.dp),
@@ -336,19 +378,19 @@ fun HomeScreen(
                     Column(modifier = Modifier.weight(1.2f)) {
                         Text(
                             text = state.gourmetBoxTitle,
-                            style = MaterialTheme.typography.titleSmall
+                            style = MaterialTheme.typography.titleSmall, color = Color.White
                         )
                         Spacer(modifier = Modifier.height(6.dp))
                         Text(
                             text = state.gourmetBoxDescription,
-                            style = MaterialTheme.typography.bodyLarge
+                            style = MaterialTheme.typography.bodyLarge, color = Color.White
                         )
                         Spacer(modifier = Modifier.height(12.dp))
                         Button(
                             onClick = {},
                             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
                         ) {
-                            Text("CONOCER SUSCRIPCIÓN",style = MaterialTheme.typography.labelSmall )
+                            Text("QUIERO SABER MAS",style = MaterialTheme.typography.labelSmall, color = Color.White )
                         }
                     }
 

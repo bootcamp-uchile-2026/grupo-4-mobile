@@ -17,18 +17,15 @@ data class ProducersUiState(
     val producers: List<Producer> = emptyList(),
     val errorMessage: String? = null
 )
-
 class ProducersViewModel(
     private val producerRepository: ProducerRepository
 ) : ViewModel() {
-
     private val _uiState = MutableStateFlow(ProducersUiState(isLoading = true))
     val uiState: StateFlow<ProducersUiState> = _uiState.asStateFlow()
 
     init {
         loadProducers()
     }
-
     fun loadProducers() {
         viewModelScope.launch {
             _uiState.value = ProducersUiState(isLoading = true)

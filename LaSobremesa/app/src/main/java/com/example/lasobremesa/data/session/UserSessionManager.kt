@@ -1,3 +1,6 @@
+  //laSobremesa
+// administra sesion
+//
 package com.example.lasobremesa.data.session
 
 import android.content.Context
@@ -19,6 +22,8 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 private val Context.userSessionDataStore by preferencesDataStore(name = "user_session_prefs")
 
@@ -33,7 +38,7 @@ class UserSessionManager(
     initialUserId: Int? = null
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-
+    private val sessionMutex = Mutex()
     private object Keys {
         val USER_ID = intPreferencesKey("user_id")
         val TOKEN = stringPreferencesKey("auth_token")
@@ -100,50 +105,51 @@ class UserSessionManager(
         }
     }
 
-    fun saveSession(userId: Int?, token: String? = null, email: String? = null) {
-        val current = _sessionState.value
-        val resolvedToken = token ?: current.token
-        val resolvedEmail = email ?: current.email
-        val updated = SessionData(
-            userId = userId ?: current.userId,
-            token = resolvedToken,
-            email = resolvedEmail
-        )
-        applySessionInMemory(updated)
+    suspend fun saveSession(userId: Int?, token: String? = null, email: String? = null) {
+        sessionMutex.withLock {
+            val current = _sessionState.value
+            val resolvedToken = token ?: current.token
+            val resolvedEmail = email ?: current.email
+            val updated = SessionData(
+                userId = userId ?: current.userId,
+                token = resolvedToken,
+                email = resolvedEmail
+            )
+            applySessionInMemory(updated)
 
-        context?.let { ctx ->
-            scope.launch {
-                ctx.userSessionDataStore.edit { prefs ->
-                    if (updated.userId != null) {
-                        prefs[Keys.USER_ID] = updated.userId
-                    } else {
-                        prefs.remove(Keys.USER_ID)
-                    }
+            context?.let { ctx ->
+                scope.launch {
+                    ctx.userSessionDataStore.edit { prefs ->
+                        if (updated.userId != null) {
+                            prefs[Keys.USER_ID] = updated.userId
+                        } else {
+                            prefs.remove(Keys.USER_ID)
+                        }
 
-                    if (!resolvedToken.isNullOrBlank()) {
-                        prefs[Keys.TOKEN] = resolvedToken
-                    } else {
-                        prefs.remove(Keys.TOKEN)
-                    }
-
-                    if (!resolvedEmail.isNullOrBlank()) {
-                        prefs[Keys.EMAIL] = resolvedEmail
-                    } else {
-                        prefs.remove(Keys.EMAIL)
+                        if (!resolvedToken.isNullOrBlank()) {
+                            prefs[Keys.TOKEN] = resolvedToken
+                        } else {
+                            prefs.remove(Keys.TOKEN)
+                        }
+                        if (!resolvedEmail.isNullOrBlank()) {
+                            prefs[Keys.EMAIL] = resolvedEmail
+                        } else {
+                            prefs.remove(Keys.EMAIL)
+                        }
                     }
                 }
+            }
+        }//mutex
+    }
+
+    suspend fun clear() {
+        sessionMutex.withLock {
+            applySessionInMemory(SessionData())
+            val ctx = context ?: return
+            ctx.userSessionDataStore.edit { prefs ->
+                prefs.clear()
             }
         }
     }
 
-    fun clear() {
-        applySessionInMemory(SessionData())
-        context?.let { ctx ->
-            scope.launch {
-                ctx.userSessionDataStore.edit { prefs ->
-                    prefs.clear()
-                }
-            }
-        }
-    }
 }

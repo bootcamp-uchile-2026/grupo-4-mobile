@@ -7,7 +7,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.lasobremesa.data.model.Cart_Item
 import com.example.lasobremesa.data.model.Product
-import com.example.lasobremesa.data.network.RetrofitClient
 import com.example.lasobremesa.data.repository.CartRepository
 import com.example.lasobremesa.data.repository.ProductRepository
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -22,9 +21,9 @@ data class CartUiState(
     val productsList: List<Product> = emptyList<Product>()
 ) {
     val subtotal: Int
-        get() = items.sumOf { it.subtotal * it.quantity }
+        get() = items.sumOf { it.subtotal }
     val totalItemsCount: Int
-        get() = items.sumOf { it.quantity }
+        get() = items.sumOf { it.cantidad }
 }
 
 class CartViewModel : ViewModel() {
@@ -35,10 +34,12 @@ class CartViewModel : ViewModel() {
 
     init {
         // Carga los ítems del carrito automáticamente al iniciar el ViewModel
-        CartRepository.fetchCartItems()
+        CartRepository.refreshCartForActiveSession()
         fetchCartWithProducts()
     }
-
+    fun refreshCart() {
+        CartRepository.refreshCartForActiveSession()
+    }
     private fun fetchCartWithProducts(){
         viewModelScope.launch {
             _uiState.update {it.copy(isLoading = true)}
@@ -50,25 +51,6 @@ class CartViewModel : ViewModel() {
             }
         }
     }
-
-    // Función para obtener los ítems desde la API del servidor
-    /*fun fetchCartItems() {
-        viewModelScope.launch {
-            try {
-                // Realiza la llamada GET al endpoint /carrito/items
-                val response = RetrofitClient.apiService.obteneritemdelCarrito()
-                if (response.isSuccessful) {
-                    response.body()?.let { itemsList ->
-                        // Actualiza el valor en el repositorio o estado global
-                        CartRepository.setCartItems(itemsList)
-                    }
-                }
-            } catch (e: Exception) {
-                e.printStackTrace()
-            }
-        }
-    }*/
-
     fun updateQuantity(itemId: Int, quantity: Int) {
         CartRepository.updateQuantity(itemId, quantity)
     }

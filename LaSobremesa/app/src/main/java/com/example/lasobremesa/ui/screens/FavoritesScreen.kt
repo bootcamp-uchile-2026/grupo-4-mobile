@@ -1,3 +1,6 @@
+//LaSobremesa
+// pantalla de productos favoritos
+//
 package com.example.lasobremesa.ui.screens
 
 import androidx.compose.foundation.layout.*

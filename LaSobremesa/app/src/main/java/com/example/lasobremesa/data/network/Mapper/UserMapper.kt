@@ -1,8 +1,12 @@
+// la Sobremesa
+//
 package com.example.lasobremesa.data.network.Mapper
 
 import com.example.lasobremesa.data.model.User
 import com.example.lasobremesa.data.model.ProfileUser
 import com.google.gson.annotations.SerializedName
+import kotlin.Int
+import kotlin.String
 
 // ==========================================
 // 1. DTOs de Red (API / Swagger)
@@ -14,7 +18,11 @@ data class UserApiResponse(
     val apellido: String?,
     val email: String?,
     val telefono: String?,
-    val rol: String?
+    val rut: String,
+    val fechaNacimiento: String,
+    val rol: String?,
+    val proveedorId: Int? = null,
+    val imagen: String? = null
 )
 
 data class RegisterUserRequestDto(
@@ -22,16 +30,32 @@ data class RegisterUserRequestDto(
     val apellido: String,
     val email: String,
     val telefono: String,
+    val rut: String,
+    val fechaNacimiento: String,
     val password: String,
     @SerializedName("confirmarPassword")
     val okPassword: String
 )
-
-data class UpdateUserRequestDto(
+data class CreateUserRequestDto(
     val nombre: String,
     val apellido: String,
     val email: String,
     val telefono: String,
+    val rut: String,
+    val fechaNacimiento: String,
+    val password: String,
+    val confirmarPassword: String,
+    val proveedorId: Int? = null,
+    val imagen: String? = null
+)
+
+data class UpdateUserRequestDto(
+    val nombre: String? = null,
+    val apellido: String? = null,
+    val email: String? = null,
+    val telefono: String? = null,
+    val rut: String? = null,
+    val fechaNacimiento: String? = null,
     val password: String? = null
 )
 
@@ -49,6 +73,8 @@ fun UserApiResponse.toDomain(): User {
         surname = this.apellido.orEmpty(),
         email = this.email.orEmpty(),
         phone = this.telefono.orEmpty(),
+        rut = this.rut.orEmpty(),
+        birthdate = this.fechaNacimiento.orEmpty(),
         rol = this.rol.orEmpty()
     )
 }
@@ -73,6 +99,8 @@ fun ProfileUser.toRegisterUserRequestDto(
         apellido = this.surname.trim(),
         email = this.email.trim(),
         telefono = this.phone.trim(),
+        rut = this.rut.trim(),
+        fechaNacimiento = this.birthdate.trim(),
         password = resolvedPassword,
         okPassword = resolvedOkPassword
     )
@@ -91,7 +119,9 @@ fun ProfileUser.toUpdateUserRequestDto(
         apellido = this.surname,
         email = this.email,
         telefono = this.phone,
-        password = finalPassword)
+        rut = this.rut.trim().uppercase(),
+        fechaNacimiento = this.birthdate.trim()
+    )
 }
 /**
  * Convierte respuesta de GET / API a ProfileUser (sin contraseña)
@@ -104,8 +134,12 @@ fun UserApiResponse.toProfileUser(
         surname = this.apellido.orEmpty(),
         email = this.email.orEmpty(),
         phone = this.telefono.orEmpty(),
+        rut = this.rut.orEmpty(),
+        birthdate = this.fechaNacimiento.orEmpty(),
         password = password,
-        okpassword = password
+        okpassword = password,
+        proveedorId = this.proveedorId,
+        imagen = this.imagen
     )
 }
 
